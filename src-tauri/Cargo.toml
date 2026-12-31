@@ -1,0 +1,116 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core-domain",
+    "crates/core-idgen",
+    "crates/storage",
+    "crates/pathguard",
+    "crates/dirlock",
+    "crates/dataptr",
+    "crates/installer-guard",
+    "crates/depcheck",
+    "crates/credentials",
+    "crates/msgcatalog",
+    "crates/logpipe",
+    "crates/commands",
+    "crates/m0-acceptance",
+    # ---- M1 导入与本地解析 ----
+    "crates/parse-core",
+    "crates/parse-ooxml",
+    "crates/parse-cfb",
+    "crates/parse-html",
+    "crates/parse-pdf",
+    "crates/parse-image",
+    "crates/parse-ocr",
+    "crates/resume-struct",
+    "crates/import-engine",
+    "crates/parse-worker",
+    "crates/worker-host",
+    "crates/app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.101.0"
+license = "UNLICENSED"
+publish = false
+# SRS V0.5.24 是唯一需求口径
+
+[workspace.lints.rust]
+# 禁止不安全代码的默认例外：pathguard / dirlock / credentials / installer-guard
+# 必须调 Win32 API，这些 crate 内单独 allow
+unsafe_code = "warn"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
+# 允许项（附理由）
+module_name_repetitions = "allow"   # crate 名与模块名重复属正常
+must_use_candidate = "allow"         # 由 #[must_use] 按需标注
+missing_errors_doc = "allow"         # 错误文档统一在 error.rs 说明
+
+[workspace.dependencies]
+# 主键与时钟
+uuid = { version = "1", features = ["v7", "serde"] }
+
+# 存储
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+
+# Windows API
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Threading",
+    "Win32_System_ProcessStatus",
+    "Win32_Security_Cryptography",
+    "Win32_System_Registry",
+    "Win32_System_IO",
+    "Win32_Security",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Console",
+] }
+
+# 错误处理
+thiserror = "1"
+anyhow = "1"
+
+# 序列化
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# 日志
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# 时间
+time = { version = "0.3", features = ["formatting", "parsing", "local-offset", "macros"] }
+
+# ---- M1 解析依赖（详见 vendor/VENDOR.md）----
+# OOXML 容器与 XML
+zip = { version = "2.6", default-features = false, features = ["deflate"] }
+quick-xml = "0.37"
+# DOC/PPT 复合文档（OLE2/CFB）——纯 Rust，替代 LibreOffice（体积归零）
+cfb = "0.10"
+# HTML 正文提取：parse-html 采用纯字节扫描实现（不渲染、不加载外部资源），
+# 不引入 lol_html —— 扫描方案已满足 FR-006② 且依赖更少
+# 图片解码与像素校验
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+# 字符集探测与解码
+encoding_rs = "0.8"
+# 文件 SHA-256（E04 checksum，文件级判重唯一依据）
+sha2 = "0.10"
+# pdfium 绑定（文本抽取 + 位图渲染）
+pdfium-render = "0.8"
+# OCR 推理
+# 注：原计划用 tract-onnx（纯 Rust），实测 PP-OCRv4 模型含动态维度
+# （p2o.DynamicDimension）tract 无法翻译 → 改用 ort + 内置 onnxruntime.dll
+# （详见 vendor/VENDOR.md D2''）
+ort = { version = "=2.0.0-rc.15", features = ["load-dynamic"] }
+
+# Tauri
+tauri = { version = "2", features = [] }
+tauri-build = { version = "2", features = [] }

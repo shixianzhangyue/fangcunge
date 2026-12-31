@@ -1,0 +1,2481 @@
+# 方寸阁 提示文案表（自动生成，请勿手改）
+#
+# 来源：方寸阁_NFR-37提示文案表_V1.0.md（NFR-37 冻结版 V1.0）
+# 生成：python scripts/gen-messages.py
+#
+# 依据：
+#   SRS NFR-37「实现时提示文案不得硬编码散落」
+#   SRS NFR-20「报错提示包含"发生了什么 + 可以做什么"，禁止只报错误码」
+#   SRS AC-60（全局无评价能力）
+
+[meta]
+version = "1.0"
+source = "方寸阁_NFR-37提示文案表_V1.0.md"
+total = 346
+
+
+# ── 1. 导入/解析失败九类（FR-010、P0） ──
+
+[messages."import.fail.unsupported_format"]
+trigger = "文件扩展名/实际格式不在九种支持格式内"
+text = "**发生了什么**：`{file_name}` 的格式暂不支持，方寸阁只能解析 PDF、Word（DOC/DOCX）、PPT（PPT/PPTX）、图片（PNG/JPG/JPEG）和 HTML 简历。<br>**可以做什么**：请用 Word 或 WPS 另存为 DOCX 或 PDF 后重新导入。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.encrypted"]
+trigger = "文件受密码保护或加密"
+text = "**发生了什么**：`{file_name}` 被加密，方寸阁无法读取其中的内容。<br>**可以做什么**：请在 Word 或 WPS 中解除密码保护后重新导入；方寸阁不会尝试破解密码。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.corrupted"]
+trigger = "文件结构损坏、无法解压或读取"
+text = "**发生了什么**：`{file_name}` 已损坏，无法读取内容。<br>**可以做什么**：请用 Word 或 WPS 打开该文件并另存一份，再导入新文件；若原文件已无法打开，需要向候选人重新索取。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.ocr_no_text"]
+trigger = "图片/扫描件 OCR 后无有效文本"
+text = "**发生了什么**：`{file_name}` 中没有识别出可用的文字，可能是图片过于模糊、倾斜或分辨率过低。<br>**可以做什么**：请提供更清晰的原图或 PDF 版本重新导入；若只有这一份，可以在导入后手工补录关键信息。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.timeout"]
+trigger = "解析超过硬超时（文本 60s / OCR 180s / ≥100MB 300s，取最大）"
+text = "**发生了什么**：`{file_name}` 解析超时（已超过 {limit}），已中止且未保存任何数据。<br>**可以做什么**：文件可能过大或过于复杂，可以点击重试再试一次；若仍超时，建议请候选人提供更简洁的版本。"
+buttons = "重试 / 知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.decompress_overflow"]
+trigger = "解压后总量超过 1GB"
+text = "**发生了什么**：`{file_name}` 解压后大小超过 {limit} 上限，为避免占用过多磁盘空间已中止。<br>**可以做什么**：请将简历从压缩包中单独取出后导入，不要直接导入压缩包。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.nesting_overflow"]
+trigger = "压缩包嵌套超过 3 层"
+text = "**发生了什么**：`{file_name}` 的压缩包嵌套超过 {limit} 层，方寸阁最多支持 3 层嵌套。<br>**可以做什么**：请把简历文件单独取出后导入。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.pixel_overflow"]
+trigger = "图片像素超过 1 亿"
+text = "**发生了什么**：`{file_name}` 的像素量超过 {limit} 上限，处理它会占用过多内存，已中止。<br>**可以做什么**：请将图片缩小或降低分辨率后重新导入（建议长边不超过 8000 像素）。"
+buttons = "知道了"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+[messages."import.fail.source_unavailable"]
+trigger = "源文件不存在、被占用、无读权限或已被移动"
+text = "**发生了什么**：`{file_name}` 无法读取，文件可能已被移动、删除，或正被其他程序占用。<br>**可以做什么**：请确认文件仍在原位置 `{file_path}` 并关闭占用它的程序，然后点击重试；若文件已移动，请重新选择文件导入。"
+buttons = "重试 / 重新选择"
+level = "error"
+section = "1. 导入/解析失败九类（FR-010、P0）"
+
+# ── 1.1 失败清单与重试（FR-010） ──
+
+[messages."import.fail_list.summary"]
+trigger = "导入任务结束且存在失败项"
+text = "**发生了什么**：本次导入 {count} 份，其中 {count} 份解析失败，失败的文件未保存任何数据。<br>**可以做什么**：失败清单列出了每个文件的原因，可以逐个重试，也可以导出清单稍后处理。"
+buttons = "重试全部 / 导出失败清单"
+level = "warning"
+section = "1.1 失败清单与重试（FR-010）"
+
+[messages."import.fail_list.item"]
+trigger = "失败清单单行"
+text = "`{file_name}` — `{reason}`（`{reason}` 取自对应失败类型的文案）"
+buttons = "重试"
+level = "error"
+section = "1.1 失败清单与重试（FR-010）"
+
+[messages."import.fail_list.exported"]
+trigger = "导出失败清单成功"
+text = "失败清单已导出到 `{dir}`，共 {count} 条。"
+buttons = "打开目录"
+level = "success"
+section = "1.1 失败清单与重试（FR-010）"
+
+[messages."import.retry.no_source"]
+trigger = "重试时源文件已移动"
+text = "**发生了什么**：重试失败，`{file_name}` 已不在原位置 `{file_path}`。<br>**可以做什么**：请重新选择该文件后再试。"
+buttons = "重新选择"
+level = "error"
+section = "1.1 失败清单与重试（FR-010）"
+
+# ── 2. 导入过程与结果（FR-005/FR-010、P0） ──
+
+[messages."import.queue.started"]
+trigger = "导入任务开始"
+text = "正在导入 {count} 份简历，解析在后台进行，可以继续做其他事。"
+buttons = "查看进度"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.queue.paused"]
+trigger = "用户暂停队列"
+text = "导入已暂停，已完成的 {count} 份已保存，其余 {count} 份等待继续。"
+buttons = "继续"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.queue.cancelled"]
+trigger = "用户取消任务"
+text = "**发生了什么**：导入已取消，已完成的 {count} 份已保存，{count} 份未开始（记为\"未执行\"）。<br>**可以做什么**：可以在导入历史中查看本次任务的结果，未执行的文件可以重新导入。"
+buttons = "查看历史"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.queue.interrupted"]
+trigger = "客户端异常退出后重启发现中断任务"
+text = "**发生了什么**：上次导入被中断（客户端未正常退出），已完成的 {count} 份已保存。<br>**可以做什么**：可以从中断处继续导入，已完成的文件不会重复处理。"
+buttons = "继续导入 / 放弃"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.confirm.required"]
+trigger = "手动上传单份进入预览态"
+text = "请核对解析结果后点击\"确认入库\"。关闭此窗口将丢弃解析结果，不会保存任何数据。"
+buttons = "确认入库 / 取消"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.confirm.discarded"]
+trigger = "关闭预览未确认"
+text = "已取消入库，解析结果已丢弃，人才库中没有新增记录。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.conservation_mismatch"]
+trigger = "六类计数不守恒（内部校验失败）"
+text = "**发生了什么**：本次导入的结果统计不一致（总份数与各类结果之和不等），这属于程序异常。<br>**可以做什么**：请在\"设置-日志\"中导出日志并反馈；本次已成功的文件不受影响。"
+buttons = "打开日志目录"
+level = "error"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.item.duplicate_in_batch"]
+trigger = "批次内同文件哈希已出现"
+text = "`{file_name}` 与本批次中已处理的文件相同，已跳过。"
+buttons = "知道了"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.item.parse_incomplete"]
+trigger = "解析成功但主要字段缺失"
+text = "**发生了什么**：`{file_name}` 已入库，但部分字段未能识别（缺失：{field}），未识别项已留空。<br>**可以做什么**：可以在人才详情中手工补录；补录手机号或邮箱后会生成新的校正版本并重新参与去重。"
+buttons = "去补录 / 知道了"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.item.dedup_limited"]
+trigger = "手机号与邮箱均缺失"
+text = "**发生了什么**：`{file_name}` 已入库，但手机号和邮箱都未能识别，这条记录暂时无法参与去重。<br>**可以做什么**：该记录已进入\"待补全\"清单，补录手机号或邮箱后会自动重新参与去重。"
+buttons = "去补录 / 知道了"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.source_file_moved"]
+trigger = "重试时源文件路径变化"
+text = "**发生了什么**：`{file_name}` 的位置已变化，原路径 `{file_path}` 不可用。<br>**可以做什么**：请重新选择该文件后再试。"
+buttons = "重新选择"
+level = "error"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.confirm_path_note"]
+trigger = "导入方式选择页"
+text = "只有「手动上传单份」需要人工确认入库；批量多选、拖拽、文件夹导入按默认解析结果直接入库，即使只有 1 份也一样，事后可在人才详情中校正。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.single_upload_title"]
+trigger = "导入方式卡片标题"
+text = "手动上传单份"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.multi_select_title"]
+trigger = "导入方式卡片标题"
+text = "批量多选"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.drag_drop_title"]
+trigger = "导入方式卡片标题"
+text = "拖拽导入"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.folder_title"]
+trigger = "导入方式卡片标题"
+text = "文件夹导入"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.single_upload_desc"]
+trigger = "导入方式卡片说明"
+text = "解析后展示结果，须点击「确认入库」才写入人才库"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.multi_select_desc"]
+trigger = "导入方式卡片说明"
+text = "按默认解析结果直接入库，事后可校正"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.drag_drop_desc"]
+trigger = "导入方式卡片说明"
+text = "按默认解析结果直接入库，事后可校正"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.folder_desc"]
+trigger = "导入方式卡片说明"
+text = "递归含子文件夹，不支持格式逐项列入结果"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.tag_confirm"]
+trigger = "导入方式标签"
+text = "须人工确认"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.tag_direct"]
+trigger = "导入方式标签"
+text = "直接入库"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.need_confirm_notice"]
+trigger = "已选手动单份"
+text = "**发生了什么**：本方式需要人工确认入库。<br>**可以做什么**：解析后会展示「原文 vs 结构化字段」对照视图，须点击「确认入库」才写入人才库；关闭预览即丢弃，不留任何数据。"
+buttons = "—"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.mode.direct_notice"]
+trigger = "已选批量/拖拽/文件夹"
+text = "本方式无人工确认步骤，解析完成后按默认结果直接写入人才库，事后可校正。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.incomplete_notice"]
+trigger = "预览判定为解析不完整"
+text = "**发生了什么**：部分字段未能识别，未识别项将留空入库。<br>**可以做什么**：请核对并补录；缺失项：{field}。"
+buttons = "去补录 / 知道了"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.dedup_limited_notice"]
+trigger = "预览判定去重能力受限"
+text = "**发生了什么**：手机号与邮箱均缺失，该人才暂时无法参与去重。<br>**可以做什么**：该人才将进入「待补全」清单，补录后自动重新参与去重比对。"
+buttons = "去补录 / 知道了"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.low_confidence_notice"]
+trigger = "预览含 OCR 低置信度字段"
+text = "**发生了什么**：以下内容识别置信度较低：{field}。<br>**可以做什么**：已高亮显示，请重点核对后再确认入库。"
+buttons = "知道了"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.source_unavailable_notice"]
+trigger = "预览时源文件不可用"
+text = "**发生了什么**：源文件已移动或删除。<br>**可以做什么**：确认入库需要读取原件，请重新选择文件。"
+buttons = "重新选择"
+level = "error"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.unnamed_hint"]
+trigger = "姓名为空时的输入提示"
+text = "留空则显示「未命名人才」"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.date_hint"]
+trigger = "日期字段输入提示"
+text = "YYYY-MM"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.date_until_now_hint"]
+trigger = "结束日期输入提示"
+text = "留空表示至今"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.no_education"]
+trigger = "未识别到教育经历"
+text = "未识别到教育经历，可点击「+ 添加」手工补录。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.no_work"]
+trigger = "未识别到工作经历"
+text = "未识别到工作经历，可点击「+ 添加」手工补录。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.no_project"]
+trigger = "未识别到项目经历"
+text = "未识别到项目经历。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.footer_note"]
+trigger = "预览操作栏说明"
+text = "未点击「确认入库」前，人才库不会有任何新增；关闭预览即丢弃全部解析结果。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.total"]
+trigger = "统计标签"
+text = "总份数"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.success"]
+trigger = "统计标签"
+text = "成功"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.failed"]
+trigger = "统计标签"
+text = "失败"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.duplicate"]
+trigger = "统计标签"
+text = "重复"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.pending"]
+trigger = "统计标签"
+text = "待处理"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.cancelled"]
+trigger = "统计标签"
+text = "取消"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.label.not_executed"]
+trigger = "统计标签"
+text = "未执行"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.title"]
+trigger = "结果页标题"
+text = "导入结果"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.items_title"]
+trigger = "结果页明细标题"
+text = "逐文件结果"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.col_file"]
+trigger = "明细表列头"
+text = "文件名"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.col_size"]
+trigger = "明细表列头"
+text = "大小"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.col_result"]
+trigger = "明细表列头"
+text = "结果"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.result.col_reason"]
+trigger = "明细表列头"
+text = "失败原因"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.title"]
+trigger = "导入页标题"
+text = "简历导入"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.subtitle"]
+trigger = "导入页副标题"
+text = "支持九种格式：PDF / DOC / DOCX / PPT / PPTX / PNG / JPG / JPEG / HTML。全部解析与 OCR 在本机完成，不联网。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.select_mode_title"]
+trigger = "方式选择卡片标题"
+text = "选择导入方式"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.reselect"]
+trigger = "重新选择方式按钮"
+text = "重新选择方式"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.select_single"]
+trigger = "选择单份按钮"
+text = "选择 1 份简历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.select_multi"]
+trigger = "选择多份按钮"
+text = "选择多份简历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.select_folder"]
+trigger = "选择文件夹按钮"
+text = "选择文件夹"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.pending_files"]
+trigger = "待导入文件数"
+text = "待导入 {count} 个文件"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.start_import"]
+trigger = "开始导入按钮"
+text = "开始导入（{count} 份）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.importing"]
+trigger = "导入中"
+text = "导入中…"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.continue_import"]
+trigger = "继续导入按钮"
+text = "继续导入"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.preview_discarded"]
+trigger = "预览已丢弃"
+text = "预览已丢弃，未写入任何数据"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.preview_confirmed"]
+trigger = "预览已确认入库"
+text = "已确认入库，可在人才库中查看该人才。"
+buttons = "查看人才"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.page.more_than_200"]
+trigger = "文件数超 200 的提示"
+text = "仅显示前 200 项，实际导入 {count} 项。"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.title"]
+trigger = "预览页标题"
+text = "简历导入 · 预览校正"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.raw_pane"]
+trigger = "原文区标题"
+text = "简历原文"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.form_pane"]
+trigger = "结构化区标题"
+text = "结构化字段（可逐项修正）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_basic"]
+trigger = "字段分组"
+text = "基本信息"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_intent"]
+trigger = "字段分组"
+text = "求职意向"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_education"]
+trigger = "字段分组"
+text = "教育经历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_work"]
+trigger = "字段分组"
+text = "工作经历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_project"]
+trigger = "字段分组"
+text = "项目经历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.group_summary"]
+trigger = "字段分组"
+text = "个人总结"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_name"]
+trigger = "字段标签"
+text = "姓名"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_gender"]
+trigger = "字段标签"
+text = "性别"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_age"]
+trigger = "字段标签"
+text = "年龄"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_phone"]
+trigger = "字段标签"
+text = "手机号"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_email"]
+trigger = "字段标签"
+text = "邮箱"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_city"]
+trigger = "字段标签"
+text = "城市"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_years"]
+trigger = "字段标签"
+text = "工作年限"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_expect_position"]
+trigger = "字段标签"
+text = "期望职位"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_expect_city"]
+trigger = "字段标签"
+text = "期望城市"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_salary_min"]
+trigger = "字段标签"
+text = "期望薪资下限（元/月）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_salary_max"]
+trigger = "字段标签"
+text = "期望薪资上限（元/月）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_school"]
+trigger = "字段标签"
+text = "学校"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_degree"]
+trigger = "字段标签"
+text = "学历"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_major"]
+trigger = "字段标签"
+text = "专业"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_start"]
+trigger = "字段标签"
+text = "起始（YYYY-MM）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_end"]
+trigger = "字段标签"
+text = "结束（YYYY-MM）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_company"]
+trigger = "字段标签"
+text = "公司"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_position"]
+trigger = "字段标签"
+text = "职位"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_project_name"]
+trigger = "字段标签"
+text = "项目名称"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.field_role"]
+trigger = "字段标签"
+text = "角色"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.btn_add"]
+trigger = "添加条目按钮"
+text = "+ 添加"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.btn_remove"]
+trigger = "删除条目按钮"
+text = "删除"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.btn_discard"]
+trigger = "关闭预览按钮"
+text = "关闭预览（丢弃）"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.btn_confirm"]
+trigger = "确认入库按钮"
+text = "确认入库"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.entry_nth"]
+trigger = "条目序号"
+text = "第 {count} 条"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.low_conf_hint"]
+trigger = "低置信度字段提示"
+text = "**发生了什么**：该字段识别置信度较低。<br>**可以做什么**：请对照原文核对后再确认入库。"
+buttons = "—"
+level = "warning"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.gender_male"]
+trigger = "性别选项"
+text = "男"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.gender_female"]
+trigger = "性别选项"
+text = "女"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.preview.gender_unknown"]
+trigger = "性别选项"
+text = "未知"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.unknown"]
+trigger = "学历选项"
+text = "未知"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.below_high_school"]
+trigger = "学历选项"
+text = "高中以下"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.high_school"]
+trigger = "学历选项"
+text = "高中"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.associate"]
+trigger = "学历选项"
+text = "大专"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.bachelor"]
+trigger = "学历选项"
+text = "本科"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.master"]
+trigger = "学历选项"
+text = "硕士"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+[messages."import.degree.phd"]
+trigger = "学历选项"
+text = "博士"
+buttons = "—"
+level = "info"
+section = "2. 导入过程与结果（FR-005/FR-010、P0）"
+
+# ── 3. 去重与合并（FR-024/025/026、P0） ──
+
+[messages."dedup.suspected.found"]
+trigger = "导入命中库内人才主判据"
+text = "**发生了什么**：`{file_name}` 的{field}与已有人才一致，疑似同一人。<br>**可以做什么**：方寸阁不会自动合并。请选择\"合并到已有人才\"（作为新版本追加）或\"新建人才\"（需二次确认），也可以先放入待处理清单稍后裁决。"
+buttons = "合并到已有人才 / 新建人才 / 稍后处理"
+level = "warning"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.suspected.multi_candidates"]
+trigger = "命中多个候选人才"
+text = "**发生了什么**：`{file_name}` 的{field}与 {count} 位已有人才一致。<br>**可以做什么**：请在候选列表中选择要合并到哪一位，或选择\"新建人才\"。方寸阁不会替你决定。"
+buttons = "查看候选 / 新建人才 / 稍后处理"
+level = "warning"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.secondary.hint"]
+trigger = "主判据未命中但姓名+最近公司均非空且一致"
+text = "**发生了什么**：`{file_name}` 的姓名和最近公司与已有人才一致，可能相关但不足以判定。<br>**可以做什么**：可以查看该人才确认是否为同一人；选择\"忽略\"后本次不再提示。"
+buttons = "查看人才 / 忽略"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.create_new.confirm"]
+trigger = "用户选择\"新建人才\""
+text = "**发生了什么**：你将把 `{file_name}` 建成一条独立人才，与已有人才并存。<br>**可以做什么**：确认后两条记录各自独立，可分别投递；若之后发现是同一人，可以手动合并。"
+buttons = "确认新建 / 返回"
+level = "warning"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.ignore.done"]
+trigger = "用户选择\"忽略\"辅判据提示"
+text = "已忽略本次提示，之后不会再为这个组合提示。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.resolved_merged"]
+trigger = "待处理裁决为\"合并\""
+text = "已合并到目标人才，文件作为新版本追加，裁决已记入时间线。"
+buttons = "查看人才"
+level = "success"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.resolved_created_new"]
+trigger = "待处理裁决为\"新建人才\""
+text = "已新建独立人才，裁决已记入时间线。"
+buttons = "查看人才"
+level = "success"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.resolved_ignored"]
+trigger = "待处理裁决为\"忽略\""
+text = "已忽略该事项，待裁决内容已删除，来源已标记为已处理。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.expired"]
+trigger = "待处理事项 90 天到期"
+text = "**发生了什么**：{count} 条疑似重复事项已超过 {days} 天未裁决，待裁决内容已删除，事项记录保留。<br>**可以做什么**：若仍需处理，可以重新导入相关简历。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.reminder"]
+trigger = "待处理事项 30 天未裁决"
+text = "有 {count} 条疑似重复事项已等待 {days} 天，请尽快裁决。"
+buttons = "去处理 / 稍后"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.pending.kept_dual"]
+trigger = "裁决为\"保留双主档\""
+text = "已保留两条独立人才记录，不做合并。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.confirm"]
+trigger = "用户发起合并"
+text = "**发生了什么**：你将把两位人才合并为一条，被合并记录下的投递、简历版本、备注、标签会全部迁移到保留的那一条。<br>**可以做什么**：请逐字段选择保留哪一侧的值。合并记录会保存字段对照与迁移清单，可随时查看。"
+buttons = "确认合并 / 返回"
+level = "warning"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.validation.phone_mismatch"]
+trigger = "合并时两侧手机号不同且未做选择"
+text = "**发生了什么**：两位人才的手机号不同，尚未选择保留哪一个。<br>**可以做什么**：请选择保留哪个号码作为主号码，其余号码会作为附加号码保留（合并后不会自动合并不同手机号）。"
+buttons = "选择主号码"
+level = "error"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.validation.salary_mismatch"]
+trigger = "合并时期望薪资区间冲突"
+text = "**发生了什么**：两位人才的期望薪资区间不一致。<br>**可以做什么**：请选择保留哪一侧的薪资区间，或改为\"面议\"。"
+buttons = "选择薪资 / 返回"
+level = "error"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.done"]
+trigger = "合并完成"
+text = "已合并为一条人才，{count} 条投递、{count} 个简历版本、{count} 条备注已迁移，合并记录可随时查看。"
+buttons = "查看人才 / 查看合并记录"
+level = "success"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.same_job_duplicates_kept"]
+trigger = "合并后同职位存在多条投递"
+text = "**发生了什么**：合并后该职位下保留了 {count} 条投递记录（按时间线顺序，未丢弃）。<br>**可以做什么**：这属于历史遗留，方寸阁不会自动终止或删除任何投递，你可以自行决定保留哪一条继续推进。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."merge.undo.not_delivered"]
+trigger = "用户点击\"撤销合并\"（P1 未交付）"
+text = "撤销合并功能尚未交付（后续版本）。当前合并记录已保存字段对照与迁移清单，可用于人工核对。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+[messages."dedup.fingerprint.note"]
+trigger = "用户查看去重指纹说明"
+text = "去重依据为手机号或邮箱；两者都缺失的记录不参与去重。系统不会自动合并任何人才。"
+buttons = "知道了"
+level = "info"
+section = "3. 去重与合并（FR-024/025/026、P0）"
+
+# ── 4.1 路径拦截（AC-48、AC-71） ──
+
+[messages."path.data_dir.cloud_blocked"]
+trigger = "数据目录（或安装目录）位于云盘/同步目录"
+text = "**发生了什么**：数据目录 `{dir}` 位于云盘或同步目录中，简历等明文数据会被自动同步到云端。<br>**可以做什么**：方寸阁不允许把数据目录放在这类位置，且不提供\"知情放行\"。请重新选择安装位置到本地非同步目录（如 `D:\\方寸阁`）。"
+buttons = "重新选择位置"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.data_dir.cloud_blocked_install"]
+trigger = "安装期检测到安装位置位于云盘/同步目录"
+text = "**发生了什么**：安装位置 `{dir}` 位于云盘或同步目录中，装好后简历等明文数据会被自动同步到云端。<br>**可以做什么**：请改选本地非同步目录（如 `D:\\方寸阁`）作为安装位置。"
+buttons = "重新选择位置 / 取消安装"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.data_dir.temp_blocked"]
+trigger = "安装位置位于 `%TEMP%` 等易被清理位置"
+text = "**发生了什么**：安装位置 `{dir}` 是系统临时目录，可能被磁盘清理工具自动清除，数据会丢失。<br>**可以做什么**：请改选其他本地目录作为安装位置。"
+buttons = "重新选择位置 / 取消安装"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.data_dir.no_write_permission"]
+trigger = "安装/数据目录无写权限"
+text = "**发生了什么**：`{dir}` 没有写入权限，方寸阁无法在其中保存数据。<br>**可以做什么**：请改选有写入权限的本地目录，或检查该目录的权限设置。"
+buttons = "重新选择位置"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.overlap.blocked"]
+trigger = "五类目录中任意两个相等或互为父子（数据目录为安装目录子目录除外）"
+text = "**发生了什么**：`{dir}` 与已设置的另一类目录相同或互为父子目录，这会导致数据被意外覆盖或随其他目录同步出去。<br>**可以做什么**：请选择互不包含的独立目录。"
+buttons = "重新选择"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.export.sync_dir_blocked"]
+trigger = "导出/原件下载目标位于多机同步目录"
+text = "**发生了什么**：导出目标 `{dir}` 是多机同步目录，导出的明文简历会被同步到云端。<br>**可以做什么**：请改选本地非同步目录；若确实需要导出到该位置，可以勾选下方确认框走\"知情导出\"，该操作会永久留痕。"
+buttons = "改选目录 / 我已知晓，知情导出"
+level = "warning"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.export.cloud_dir_blocked"]
+trigger = "导出/原件下载目标位于云盘同步目录"
+text = "**发生了什么**：导出目标 `{dir}` 是云盘同步目录（如你已标记或系统检测到的同步目录），导出的明文简历会被自动上传到云端。<br>**可以做什么**：请改选本地非同步目录；若确实需要导出到该位置，可以勾选下方确认框走\"知情导出\"，该操作会永久留痕。"
+buttons = "改选目录 / 我已知晓，知情导出"
+level = "warning"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.export.informed_confirm"]
+trigger = "用户勾选\"知情导出\""
+text = "**发生了什么**：你将把明文导出件写入 `{dir}`，该文件可能离开本机并被上传到云端。<br>**可以做什么**：确认后本次导出会标记为\"知情导出\"并永久留痕（含时间、范围、条数、路径），无法删除该记录。若非必要，建议改选本地目录。"
+buttons = "确认知情导出 / 改选目录"
+level = "warning"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.export.informed_done"]
+trigger = "知情导出完成"
+text = "已完成知情导出，共 {count} 条，文件在 `{dir}`。该次导出已永久留痕，可在\"导出记录\"中查看。"
+buttons = "查看导出记录"
+level = "success"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.backup.sync_dir_blocked"]
+trigger = "备份目标位于同步/云盘目录（P1）"
+text = "**发生了什么**：备份目标 `{dir}` 是同步或云盘目录，备份包会被上传到云端（备份包本身已加密，但路径位置不符合安全约定）。<br>**可以做什么**：请改选本地非同步目录，或勾选确认框走\"知情导出\"留痕放行。"
+buttons = "改选目录 / 我已知晓，知情导出"
+level = "warning"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.mark_cloud_dir.done"]
+trigger = "用户手动标记云盘同步目录"
+text = "已把 `{dir}` 标记为云盘同步目录，之后导入到该目录的导出会被拦截。"
+buttons = "知道了"
+level = "success"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.mark_cloud_dir.invalid"]
+trigger = "标记的目录与数据/安装目录重叠"
+text = "**发生了什么**：`{dir}` 与数据目录或安装目录重叠，不能标记为云盘同步目录。<br>**可以做什么**：请选择独立的目录进行标记。"
+buttons = "重新选择"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+[messages."path.verify.failed"]
+trigger = "路径规范化校验失败（无法解析真实路径）"
+text = "**发生了什么**：无法确认 `{dir}` 的真实位置（可能包含无法解析的链接或权限不足），为避免数据外传已中止本次操作。<br>**可以做什么**：请改选一个普通本地目录后重试。"
+buttons = "重新选择"
+level = "error"
+section = "4.1 路径拦截（AC-48、AC-71）"
+
+# ── 4.2 导出过程与结果（FR-045/046/047/048） ──
+
+[messages."export.confirm.count"]
+trigger = "导出确认页"
+text = "即将导出 {count} 条记录（当前筛选的全部命中结果，不只是当前页）。"
+buttons = "确认导出 / 返回"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.word.field_missing"]
+trigger = "模板栏目对应字段缺失"
+text = "导出完成。{field} 等 {count} 个栏目在部分记录中无数据，已按模板留空保留栏目，未做任何填充。"
+buttons = "打开文件 / 知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.word.version_skipped"]
+trigger = "指定\"第 N 版\"但版本数不足"
+text = "**发生了什么**：{count} 位人才的简历版本不足 {version}，已跳过并列入失败清单。<br>**可以做什么**：可以改为\"每人最新版\"重新导出，或查看失败清单确认是哪些人才。"
+buttons = "查看失败清单 / 改为最新版导出"
+level = "warning"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.word.duplicate_filename"]
+trigger = "导出文件名重名"
+text = "已自动为 {count} 个重名文件加上序号，并保存了文件名映射表。"
+buttons = "知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.original.snapshot_as_txt"]
+trigger = "导出无附件的页面快照原件"
+text = "{count} 条记录没有附件文件（在线简历），已导出为结构化文本 `.txt`。"
+buttons = "知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.excel.formula_injection"]
+trigger = "字段值以 `=`、`+`、`-`、`@` 开头"
+text = "已对 {count} 个可能被识别为公式的单元格做安全处理，导出文件可正常打开。"
+buttons = "知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.file.exists"]
+trigger = "目标文件已存在"
+text = "**发生了什么**：`{dir}` 下已存在同名文件。<br>**可以做什么**：可以改名保存、覆盖原文件，或取消本次导出。"
+buttons = "改名保存 / 覆盖 / 取消"
+level = "warning"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.target.no_space"]
+trigger = "导出目标磁盘空间不足"
+text = "**发生了什么**：导出失败，`{dir}` 所在磁盘剩余空间不足。<br>**可以做什么**：请清理该磁盘空间或改选其他磁盘后重试；已导出 {count} 条的文件保留在 `{dir}`。"
+buttons = "改选目录 / 重试"
+level = "error"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.result.partial_success"]
+trigger = "部分成功"
+text = "**发生了什么**：导出完成，{count} 条成功、{count} 条失败。<br>**可以做什么**：失败清单列出了原因，可以查看后重试。"
+buttons = "查看失败清单 / 重试失败项"
+level = "warning"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.result.failed"]
+trigger = "全部失败"
+text = "**发生了什么**：导出失败，{count} 条记录均未导出成功。<br>**可以做什么**：请查看失败原因后重试，或改选其他目录。"
+buttons = "查看失败清单 / 重试"
+level = "error"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.record.kept_forever"]
+trigger = "用户查看导出记录说明"
+text = "导出记录永久保存、不可删除，记录包含时间、范围、条数与路径。"
+buttons = "知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+[messages."export.recycle_bin.scope_note"]
+trigger = "从回收站发起导出"
+text = "本次导出范围为回收站内容，已在导出记录中标注范围。回收站记录不参与常规\"全部\"导出。"
+buttons = "知道了"
+level = "info"
+section = "4.2 导出过程与结果（FR-045/046/047/048）"
+
+# ── 5. 彻底删除与回收站（FR-053、P0） ──
+
+[messages."delete.soft.confirm"]
+trigger = "用户发起删除人才"
+text = "**发生了什么**：删除后该人才会进入回收站，{days} 天内可以恢复。<br>**可以做什么**：回收站到期前 7 天会提醒；到期后是否自动彻底删除由你在设置中决定（默认关闭）。"
+buttons = "移入回收站 / 取消"
+level = "warning"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.soft.done"]
+trigger = "软删除完成"
+text = "已移入回收站，可在 {days} 天内恢复。"
+buttons = "查看回收站 / 撤销"
+level = "success"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.restore.done"]
+trigger = "从回收站恢复"
+text = "已恢复该人才及其关联数据。"
+buttons = "查看人才"
+level = "success"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.purge.confirm"]
+trigger = "用户发起彻底删除"
+text = "**发生了什么**：彻底删除后该人才的姓名、手机号、邮箱等个人信息会被替换为匿名标识，简历原件文件会被物理删除，**无法恢复**。<br>**可以做什么**：删除前请注意以下残留位置：<br>① 已导出到产品外的文件不受方寸阁控制；<br>② 手动备份、未过期的自动备份中可能仍保留该人才副本；<br>③ 已同步到其他机器的同步包中可能仍保留副本。<br>上述副本需你自行处理或等待其过期。"
+buttons = "我已确认，彻底删除 / 取消"
+level = "warning"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.purge.confirm_no_backup"]
+trigger = "彻底删除且从未执行过备份"
+text = "**发生了什么**：彻底删除后该人才无法恢复，且你**从未执行过备份**，删除后没有任何可回溯的副本。<br>**可以做什么**：建议先做一次备份再删除；若确认不再需要该人才，可以继续彻底删除。"
+buttons = "先备份 / 我已确认，彻底删除 / 取消"
+level = "warning"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.purge.done"]
+trigger = "彻底删除完成"
+text = "已彻底删除并完成级联脱敏：个人信息已匿名化、原件已物理删除、关联的投递/版本/备注已同步脱敏。时间线与导出记录保留了操作类型与时间戳，漏斗统计已按脱敏后的数据重算。"
+buttons = "知道了"
+level = "success"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.purge.tombstone_note"]
+trigger = "彻底删除后说明墓碑"
+text = "已生成删除墓碑，用于防止该人才在备份恢复或同步重放时意外复活。墓碑不含任何个人信息，会长期保留。"
+buttons = "知道了"
+level = "info"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.recycle.expiring_soon"]
+trigger = "回收站条目距到期不足 7 天"
+text = "回收站中有 {count} 条人才将在 {days} 天后到期。到期后是否自动彻底删除取决于你的设置（当前：{status}）。"
+buttons = "查看回收站 / 知道了"
+level = "info"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.recycle.auto_purge_off"]
+trigger = "用户查看自动彻底删除设置"
+text = "自动彻底删除当前为关闭状态，回收站中的人才不会自动清除，需要你手动彻底删除。"
+buttons = "知道了"
+level = "info"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.sanitize.failed"]
+trigger = "级联脱敏过程失败"
+text = "**发生了什么**：彻底删除过程中脱敏失败，已回滚全部改动，该人才的数据保持原状。<br>**可以做什么**：可以重试一次；若仍失败，请在\"设置-日志\"中导出日志并反馈。"
+buttons = "重试 / 打开日志目录"
+level = "error"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.residue.backup_exists"]
+trigger = "彻底删除时存在未过期备份"
+text = "提示：当前存在 {count} 份未过期的备份，其中可能仍包含该人才的副本，备份保留期限为 {days} 天。"
+buttons = "知道了"
+level = "info"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+[messages."delete.residue.sync_pack_exists"]
+trigger = "彻底删除时存在已同步包（P1）"
+text = "提示：已有 {count} 个同步包同步到其他机器，其中可能仍包含该人才的副本；墓碑会优先传播并在其他机器执行同等脱敏。"
+buttons = "知道了"
+level = "info"
+section = "5. 彻底删除与回收站（FR-053、P0）"
+
+# ── 6. 容量预警（NFR-38、P0） ──
+
+[messages."capacity.warning.low_space"]
+trigger = "数据目录剩余空间低于阈值（10% 或 20GB 取较小值）"
+text = "**发生了什么**：数据目录所在磁盘 `{dir}` 剩余空间仅剩 {size}（{pct}），继续导入可能因空间不足而失败。<br>**可以做什么**：可以清理磁盘空间，或在\"设置\"中更换安装位置到空间更大的磁盘（数据会随程序一起迁移）。"
+buttons = "查看占用构成 / 更换安装位置 / 知道了"
+level = "warning"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.usage.breakdown"]
+trigger = "用户查看占用构成"
+text = "占用构成：简历原件 {size}、检索索引 {size}、邮箱与插件记录 {size}、其他 {size}，合计 {size}。方寸阁不按访问热度迁移原件，容量只能通过更换安装位置或接入更大磁盘解决。"
+buttons = "更换安装位置 / 知道了"
+level = "info"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.error.no_space"]
+trigger = "空间不足导致写入失败"
+text = "**发生了什么**：写入失败，`{dir}` 所在磁盘空间已满。<br>**可以做什么**：请清理该磁盘空间，或更换安装位置到空间更大的磁盘，然后重试。已保存的数据不受影响。"
+buttons = "清理后重试 / 更换安装位置"
+level = "error"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.migrate.confirm"]
+trigger = "用户发起更换安装位置"
+text = "**发生了什么**：更换安装位置会把程序与全部数据（当前约 {size}）复制到新位置，复制完成并校验通过后才切换。<br>**可以做什么**：迁移期间需要占用约 {size} 的额外空间，请确认目标磁盘有足够剩余空间；迁移失败会自动回滚到原位置，数据不会丢失。"
+buttons = "确认迁移 / 取消"
+level = "warning"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.migrate.conflict"]
+trigger = "目标位置已存在方寸阁数据"
+text = "**发生了什么**：目标位置 `{dir}` 中已存在方寸阁数据。<br>**可以做什么**：方寸阁不会自动合并两份数据。请选择采用目标位置的数据（当前数据将不再使用），或取消本次迁移。"
+buttons = "采用目标数据 / 取消"
+level = "warning"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.migrate.done"]
+trigger = "迁移完成"
+text = "已完成迁移，程序与数据现在位于 `{dir}`，原位置的数据仍保留（可手动删除）。"
+buttons = "知道了"
+level = "success"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.migrate.rolled_back"]
+trigger = "迁移失败已回滚"
+text = "**发生了什么**：迁移失败，已自动回滚到原位置 `{dir}`，数据未受影响。<br>**可以做什么**：请确认目标磁盘空间充足且有写入权限后重试。"
+buttons = "重试 / 知道了"
+level = "error"
+section = "6. 容量预警（NFR-38、P0）"
+
+[messages."capacity.external_disk.detached"]
+trigger = "安装位置所在磁盘/目录不可用"
+text = "**发生了什么**：数据目录 `{dir}` 不可用（磁盘未连接、盘符变化或目录被移动）。<br>**可以做什么**：请重新定位到原数据目录；方寸阁不会自动新建空库，以免覆盖你的原有数据。"
+buttons = "重新定位 / 知道了"
+level = "error"
+section = "6. 容量预警（NFR-38、P0）"
+
+# ── 7. 单实例锁与数据目录（2.2、AC-52、P0） ──
+
+[messages."dirlock.already_open"]
+trigger = "同一数据目录已被另一实例打开"
+text = "**发生了什么**：数据目录 `{dir}` 正在被另一个方寸阁窗口使用。<br>**可以做什么**：请切换到已打开的窗口继续操作；若那个窗口已无响应，可以结束后再重新打开方寸阁。"
+buttons = "知道了"
+level = "error"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dirlock.stale_cleared"]
+trigger = "启动时发现残留锁且进程已不存在"
+text = "检测到上次未正常退出，已自动清理残留的锁文件，数据未受影响。"
+buttons = "知道了"
+level = "info"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.first_launch.choice"]
+trigger = "指针丢失或指向不可用，首次启动"
+text = "**发生了什么**：方寸阁没有找到可用的数据目录。<br>**可以做什么**：请选择如何继续：新建空库（从零开始）、采用已有的数据目录（指向你之前的 data 文件夹）、从备份恢复，或加入多机同步。"
+buttons = "新建空库 / 采用已有目录 / 从备份恢复 / 加入同步"
+level = "warning"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.recent_pointer.confirm"]
+trigger = "安装实例映射未命中，回退到用户级最近指针"
+text = "**发生了什么**：在 `{dir}` 发现你上次使用的数据目录。<br>**可以做什么**：确认采用该目录继续使用，或选择其他数据目录。"
+buttons = "采用该目录 / 选择其他"
+level = "warning"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.reinstall.old_data_found"]
+trigger = "重装到不同安装目录且发现旧 data（Q4=C3）"
+text = "**发生了什么**：在旧安装目录 `{dir}` 发现方寸阁数据（约 {size}）。<br>**可以做什么**：请选择如何处理：迁移到新安装目录（推荐，迁移期间需约 {size} 额外空间）、继续指向旧目录（旧目录请勿删除）、或新建空库（旧数据仍留在原处）。"
+buttons = "迁移到新位置 / 指向旧目录 / 新建空库"
+level = "warning"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.reinstall.migrate_no_space"]
+trigger = "迁移空间不足"
+text = "**发生了什么**：新位置 `{dir}` 剩余空间不足（需要约 {size}，可用 {size}），无法迁移。<br>**可以做什么**：可以清理新位置所在磁盘后重试，或选择\"指向旧目录\"继续使用旧数据。"
+buttons = "清理后重试 / 指向旧目录"
+level = "error"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.multi_install.unify"]
+trigger = "检测到多份安装指向不同 data（Q5=D2）"
+text = "**发生了什么**：检测到本机有多份方寸阁安装，且各自指向不同的数据目录。<br>**可以做什么**：方寸阁只允许使用一份数据。请选择保留哪一份数据，另一份将不再被使用（文件仍保留，需你手动处理）。"
+buttons = "选择保留的数据 / 知道了"
+level = "warning"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.schema_too_new"]
+trigger = "库结构版本高于当前客户端"
+text = "**发生了什么**：该数据目录已被更新版本的方寸阁升级过（数据版本 {version}，当前客户端支持到 {version}）。<br>**可以做什么**：请升级方寸阁到最新版本后再打开；方寸阁不支持降级打开，以免损坏数据。"
+buttons = "知道了"
+level = "error"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+[messages."dataptr.uninstall.data_kept"]
+trigger = "卸载完成页"
+text = "方寸阁已卸载。**你的数据没有删除**，仍保存在 `{dir}`。重新安装方寸阁后会自动找到这份数据。"
+buttons = "打开数据目录 / 知道了"
+level = "info"
+section = "7. 单实例锁与数据目录（2.2、AC-52、P0）"
+
+# ── 8. 漏斗与统计（FR-049/050、P0） ──
+
+[messages."funnel.conservation.ok"]
+trigger = "守恒校验通过"
+text = "守恒校验通过：各环节\"进入数 = 当前留存 + 流失 + 回退 + 淘汰 + 转出\"，差额为 0。"
+buttons = "知道了"
+level = "success"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.conservation.mismatch"]
+trigger = "守恒校验失败（差额不为 0）"
+text = "**发生了什么**：漏斗守恒校验未通过（{stage_from} 环节差额 {count}），这属于程序异常，统计结果可能不准确。<br>**可以做什么**：可以点击\"重新计算\"重试；若仍不一致，请在\"设置-日志\"中导出日志并反馈。"
+buttons = "重新计算 / 打开日志目录"
+level = "error"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.conversion.zero_denominator"]
+trigger = "转化率分母为 0"
+text = "该环节没有进入记录，转化率无法计算，显示为\"—\"。"
+buttons = "知道了"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.conversion.over_100"]
+trigger = "转化率超过 100%"
+text = "该环节转化率为 {pct}，超过 100% 是因为存在转入记录（转入不计入进入数）。"
+buttons = "知道了"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.window.shown"]
+trigger = "用户查看时间窗口说明"
+text = "当前统计窗口：{window}，判定所用流程模板版本 {version}。窗口结束后发生的状态变化不会改变该窗口的结果。"
+buttons = "知道了"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.drill.count_mismatch"]
+trigger = "下钻明细条数与分栏数字不一致"
+text = "**发生了什么**：下钻明细条数（{count}）与漏斗数字（{count}）不一致，这属于程序异常。<br>**可以做什么**：请刷新漏斗后重试；若仍不一致，请在\"设置-日志\"中导出日志并反馈。"
+buttons = "刷新 / 打开日志目录"
+level = "error"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.desensitized.note"]
+trigger = "漏斗含已脱敏投递"
+text = "本统计已排除彻底删除（已脱敏）的人才，守恒等式按脱敏后的投递集合重算。"
+buttons = "知道了"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.transferred_in.note"]
+trigger = "用户查看转入数说明"
+text = "转入数仅作展示，不计入守恒等式；转出数按队列条数计，且不计淘汰。"
+buttons = "知道了"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+[messages."funnel.empty_state"]
+trigger = "无投递数据"
+text = "当前没有投递记录，漏斗暂无数据。可以在职位下创建投递后再查看。"
+buttons = "去创建投递"
+level = "info"
+section = "8. 漏斗与统计（FR-049/050、P0）"
+
+# ── 8.1 检索与任务历史界面（FR-002/FR-005⑥、P0） ──
+
+[messages."search.page.title"]
+trigger = "检索页标题"
+text = "简历检索"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.subtitle"]
+trigger = "检索页副标题"
+text = "检索范围覆盖已入库版本的解析字段与原始全文；回收站、已合并记录与解析失败未入库的简历不出现。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.placeholder"]
+trigger = "检索框占位"
+text = "输入关键词（姓名、公司、学校、正文内容）"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.btn"]
+trigger = "检索按钮"
+text = "检索"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.searching"]
+trigger = "检索中"
+text = "检索中…"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.hint"]
+trigger = "检索方式提示"
+text = "提示：2 字词（如「张三」）走包含匹配，3 字及以上走全文索引。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.result_title"]
+trigger = "检索结果标题"
+text = "命中 {count} 条"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.result_truncated"]
+trigger = "结果被截断"
+text = "命中 {total} 条（展示前 {count} 条）"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.empty_title"]
+trigger = "无结果标题"
+text = "无匹配结果"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.page.empty_desc"]
+trigger = "无结果说明"
+text = "换一个关键词试试，或检查拼写。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.relevance.exact_contact"]
+trigger = "相关度标签"
+text = "手机/邮箱精确"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.relevance.exact_name"]
+trigger = "相关度标签"
+text = "姓名精确"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.relevance.contains_name"]
+trigger = "相关度标签"
+text = "姓名包含"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.relevance.contains_org"]
+trigger = "相关度标签"
+text = "公司/学校包含"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.relevance.content_hit"]
+trigger = "相关度标签"
+text = "正文命中"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.tag.not_current"]
+trigger = "非当前版本标签"
+text = "**发生了什么**：命中的是非当前简历版本。<br>**可以做什么**：点击可定位到该版本并高亮命中片段。"
+buttons = "—"
+level = "warning"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."search.too_broad"]
+trigger = "达到 200 条上限"
+text = "**发生了什么**：命中结果已达 200 条上限。<br>**可以做什么**：条件过宽，请补充其他条件（如公司、学校、职位）以缩小范围。"
+buttons = "知道了"
+level = "warning"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.title"]
+trigger = "任务历史页标题"
+text = "导入任务历史"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.subtitle"]
+trigger = "任务历史页副标题"
+text = "可回看每次导入的时间、逐文件清单与六类计数。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.refresh"]
+trigger = "刷新按钮"
+text = "刷新"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.list_title"]
+trigger = "任务列表标题"
+text = "任务列表"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.detail_title"]
+trigger = "任务明细标题"
+text = "任务明细 · {time}"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.collapse"]
+trigger = "收起按钮"
+text = "收起"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.btn_detail"]
+trigger = "明细按钮"
+text = "明细"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.empty_title"]
+trigger = "无任务标题"
+text = "暂无导入记录"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.empty_desc"]
+trigger = "无任务说明"
+text = "导入简历后，任务历史会出现在这里。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.empty_items"]
+trigger = "无条目"
+text = "无条目"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.page.retry_notice"]
+trigger = "重试任务提示"
+text = "本任务为重试生成，关联原任务 {task_id}；原任务计数保持不变。"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.mode.single_upload"]
+trigger = "导入方式显示"
+text = "手动单份"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.mode.multi_select"]
+trigger = "导入方式显示"
+text = "批量多选"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.mode.drag_drop"]
+trigger = "导入方式显示"
+text = "拖拽"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.mode.folder"]
+trigger = "导入方式显示"
+text = "文件夹"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.status.running"]
+trigger = "任务状态"
+text = "进行中"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.status.completed"]
+trigger = "任务状态"
+text = "已完成"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.status.partially_succeeded"]
+trigger = "任务状态"
+text = "部分成功"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.status.cancelled"]
+trigger = "任务状态"
+text = "已取消"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.status.interrupted"]
+trigger = "任务状态"
+text = "中断"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.started_at"]
+trigger = "列表列头"
+text = "开始时间"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.mode"]
+trigger = "列表列头"
+text = "方式"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.status"]
+trigger = "列表列头"
+text = "状态"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.conservation"]
+trigger = "列表列头"
+text = "守恒"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.conservation.ok"]
+trigger = "守恒正常"
+text = "差额 0"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.conservation.err"]
+trigger = "守恒违规"
+text = "**发生了什么**：本次导入的结果统计不一致（差额 {count}），这属于程序异常。<br>**可以做什么**：请在「设置-日志」中导出日志并反馈；已成功的文件不受影响。"
+buttons = "打开日志目录"
+level = "error"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.failure_code"]
+trigger = "明细列头"
+text = "失败代码"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."task.col.failure_stage"]
+trigger = "明细列头"
+text = "失败阶段"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."ui.loading"]
+trigger = "通用加载提示"
+text = "处理中…"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+[messages."ui.empty.dash"]
+trigger = "通用空值占位"
+text = "—"
+buttons = "—"
+level = "info"
+section = "8.1 检索与任务历史界面（FR-002/FR-005⑥、P0）"
+
+# ── 9. 校验与通用错误（P0） ──
+
+[messages."validation.headcount.positive"]
+trigger = "招聘人数非正整数"
+text = "**发生了什么**：招聘人数必须为正整数。<br>**可以做什么**：请输入大于 0 的整数。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.salary.range"]
+trigger = "薪资下限大于上限"
+text = "**发生了什么**：薪资下限不能大于上限。<br>**可以做什么**：请调整下限或上限，或改为\"面议\"。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.date.range"]
+trigger = "日期区间开始晚于结束"
+text = "**发生了什么**：开始日期不能晚于结束日期。<br>**可以做什么**：请调整起止日期。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.phone.format"]
+trigger = "手机号格式非法"
+text = "**发生了什么**：手机号 `{value}` 格式不正确。<br>**可以做什么**：请输入有效的手机号（含区号的固话请写完整，如 `010-88886666`）。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.email.format"]
+trigger = "邮箱格式非法"
+text = "**发生了什么**：邮箱 `{value}` 格式不正确。<br>**可以做什么**：请输入有效的邮箱地址（如 `name@example.com`）。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.primary.duplicate"]
+trigger = "同一人才设置多个主号码/主邮箱"
+text = "**发生了什么**：同一人才只能有一个主号码和一个主邮箱。<br>**可以做什么**：请先取消原有的主项，再设置新的。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.current_version.duplicate"]
+trigger = "同一人才存在多个当前版本"
+text = "**发生了什么**：该人才存在多个\"当前版本\"标记，这属于程序异常。<br>**可以做什么**：请在版本历史中手动指定一个当前版本；若反复出现，请在\"设置-日志\"中导出日志并反馈。"
+buttons = "手动指定 / 打开日志目录"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.append_only"]
+trigger = "尝试修改只追加表"
+text = "**发生了什么**：该记录写入后不允许修改或删除（操作时间线与导出记录为只增不改）。<br>**可以做什么**：如需更正，请通过新增记录的方式处理；这是设计约束，不是故障。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.required.missing"]
+trigger = "必填字段为空"
+text = "**发生了什么**：{field} 为必填项。<br>**可以做什么**：请补充该字段后保存。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.length.exceeded"]
+trigger = "字段超长"
+text = "**发生了什么**：{field} 超出长度上限（{limit} 字符）。<br>**可以做什么**：请精简内容后重试。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.job.has_applications"]
+trigger = "尝试删除有投递的职位"
+text = "**发生了什么**：该职位下已有 {count} 条投递，不能删除。<br>**可以做什么**：请改为把职位状态置为\"已关闭\"；已关闭的职位不再能创建新投递，历史投递仍可查看。"
+buttons = "改为已关闭 / 取消"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.job.closed_no_create"]
+trigger = "向已关闭/暂停/草稿职位创建投递"
+text = "**发生了什么**：该职位当前状态为\"{status}\"，只有\"招聘中\"的职位可以创建投递。<br>**可以做什么**：请先把职位状态改为\"招聘中\"，或选择其他招聘中的职位。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.stage.terminate_reason_required"]
+trigger = "终止投递未填原因"
+text = "**发生了什么**：终止投递必须填写原因。<br>**可以做什么**：请选择或填写终止原因后确认。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.stage.regress_reason_required"]
+trigger = "入职后回退未填原因"
+text = "**发生了什么**：入职后的回退属于纠错操作，必须填写原因。<br>**可以做什么**：请填写回退原因后确认。"
+buttons = "知道了"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+[messages."validation.app.duplicate_in_progress"]
+trigger = "同职位已存在进行中投递"
+text = "**发生了什么**：该人才在此职位下已有一条进行中投递。<br>**可以做什么**：请在已有投递上继续推进阶段；若要重新投递，需要先把原投递终止。"
+buttons = "查看已有投递 / 取消"
+level = "error"
+section = "9. 校验与通用错误（P0）"
+
+# ── 10. 系统与安装（2.2、NFR-24/26/30/31、P0） ──
+
+[messages."app.upgrade.available"]
+trigger = "检测到新版本"
+text = "有新版本可用（{version}）。升级为整包重装，升级前会自动生成可回滚快照。"
+buttons = "立即升级 / 稍后"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.upgrade.running_blocked"]
+trigger = "客户端运行中尝试升级"
+text = "**发生了什么**：方寸阁正在运行，无法在运行中升级。<br>**可以做什么**：请先保存当前工作并退出方寸阁，再执行升级。"
+buttons = "知道了"
+level = "error"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.upgrade.snapshot_created"]
+trigger = "升级前生成快照"
+text = "已生成升级前快照（加密保存于 `{dir}`，保留 {days} 天后自动清理）。升级失败会自动回滚。"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.upgrade.failed_rolled_back"]
+trigger = "升级失败已回滚"
+text = "**发生了什么**：升级失败，已自动回滚到升级前的程序与数据状态，你的数据未受影响。<br>**可以做什么**：请重试升级；若反复失败，请在\"设置-日志\"中导出日志并反馈。"
+buttons = "重试升级 / 打开日志目录"
+level = "error"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.upgrade.success"]
+trigger = "升级成功"
+text = "已升级到 {version}，数据完整可用。升级前的快照保留 {days} 天。"
+buttons = "知道了"
+level = "success"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.log.disabled"]
+trigger = "用户关闭日志"
+text = "本地日志已关闭。方寸阁不会上传任何数据或统计信息。"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.log.purge"]
+trigger = "日志到期清理"
+text = "已清理 {days} 天前的本地日志。日志保存在 `{dir}`，始终脱敏，不含简历正文、手机号、邮箱或凭据。"
+buttons = "打开日志目录"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.desensitize.on"]
+trigger = "用户开启脱敏展示"
+text = "已开启手机号与邮箱的脱敏展示。这只影响界面显示，列表与详情会隐藏部分数字；日志始终脱敏，不受此开关影响。"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.desensitize.off"]
+trigger = "用户关闭脱敏展示"
+text = "已关闭脱敏展示，手机号与邮箱将完整显示。日志始终脱敏，不受此开关影响。"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.unexpected.error"]
+trigger = "未预期的程序异常"
+text = "**发生了什么**：方寸阁遇到未预期的错误，当前操作未完成。<br>**可以做什么**：可以重试一次；若反复出现，请在\"设置-日志\"中导出日志并反馈（导出前请确认日志已脱敏，日志中不含简历正文与个人信息）。"
+buttons = "重试 / 打开日志目录"
+level = "error"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.offline.note"]
+trigger = "用户查看联网说明"
+text = "方寸阁的解析、检索、统计等核心功能全部在本机离线完成，**运行期不发起任何网络请求**。仅在以下情况联网：邮箱同步（连接你授权的邮箱服务器）、浏览器插件本机通道、多机同步读写你指定的网盘目录。**WebView2 运行时由安装程序在安装时检测并下载，安装完成后程序运行期不再联网。**"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+[messages."app.school_lib.version"]
+trigger = "用户查看院校标签库"
+text = "内置院校标签库版本：{version}（随产品升级更新，运行时不联网）。方寸阁不内置 QS 排名数据，按院校排名筛选请使用\"毕业院校\"多值筛选或自定义标签。"
+buttons = "知道了"
+level = "info"
+section = "10. 系统与安装（2.2、NFR-24/26/30/31、P0）"
+
+# ── 10.1 依赖自检与组件降级（P0，新增） ──
+
+[messages."depcheck.webview2.missing"]
+trigger = "启动期未检测到 WebView2 运行时"
+text = "**发生了什么**：未检测到 WebView2 运行时，方寸阁的界面无法显示。<br>**可以做什么**：请从 Microsoft 官方页面下载并安装 WebView2 运行时后重新打开方寸阁。**方寸阁不会自动下载**（运行期不发起任何网络请求）。"
+buttons = "打开官方下载页 / 重新检测"
+level = "error"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.webview2.too_old"]
+trigger = "WebView2 版本低于最低要求"
+text = "**发生了什么**：已安装的 WebView2 运行时版本过低（当前 {version}，需要 {limit} 及以上）。<br>**可以做什么**：请从 Microsoft 官方页面升级 WebView2 运行时后重新打开方寸阁。方寸阁不会自动下载。"
+buttons = "打开官方下载页 / 重新检测"
+level = "error"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.webview2.ok"]
+trigger = "自检通过"
+text = "依赖自检通过（WebView2 {version}）。"
+buttons = "知道了"
+level = "success"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.install_dir.incomplete"]
+trigger = "程序清单文件缺失或校验值不符"
+text = "**发生了什么**：方寸阁的程序文件不完整（缺失或损坏：{field}），可能无法正常工作。<br>**可以做什么**：请重新运行安装程序修复安装；你的数据目录不受影响。"
+buttons = "修复安装 / 知道了"
+level = "error"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.ocr_model.missing"]
+trigger = "onnxruntime 或 OCR 模型文件缺失/校验失败"
+text = "**发生了什么**：本地 OCR 组件缺失或已损坏，图片与扫描件简历暂时无法识别。<br>**可以做什么**：PDF、Word、PPT、HTML 等文本型简历仍可正常解析。请重新运行安装程序修复安装以恢复 OCR 功能。"
+buttons = "修复安装 / 知道了"
+level = "warning"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.pdfium.missing"]
+trigger = "pdfium 二进制缺失/校验失败"
+text = "**发生了什么**：PDF 解析组件缺失或已损坏，PDF 简历暂时无法解析。<br>**可以做什么**：Word、PPT、图片、HTML 简历仍可正常解析。请重新运行安装程序修复安装以恢复 PDF 解析。"
+buttons = "修复安装 / 知道了"
+level = "warning"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.libreoffice.missing"]
+trigger = "LibreOffice 便携子集缺失或无法执行"
+text = "**发生了什么**：DOC / PPT（旧版格式）解析组件缺失或无法运行，这两种格式暂时无法解析。<br>**可以做什么**：PDF、DOCX、PPTX、图片、HTML 简历仍可正常解析。请重新运行安装程序修复安装；或请候选人提供 DOCX / PDF 版本。"
+buttons = "修复安装 / 知道了"
+level = "warning"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.school_lib.missing"]
+trigger = "院校标签库缺失或版本不匹配"
+text = "**发生了什么**：内置院校标签库缺失，985 / 211 / 双一流快捷筛选暂时不可用。<br>**可以做什么**：仍可使用\"毕业院校\"多值筛选或自定义标签。请重新运行安装程序修复安装以恢复快捷筛选。"
+buttons = "修复安装 / 知道了"
+level = "warning"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.degraded.summary"]
+trigger = "存在一项或多项组件降级"
+text = "**发生了什么**：方寸阁以**降级模式**运行，{count} 项功能暂时不可用（{field}）。<br>**可以做什么**：可以继续使用其余功能，或重新运行安装程序修复安装。降级状态下的解析结果不作为完整功能验收依据。"
+buttons = "修复安装 / 知道了"
+level = "warning"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.data_dir.not_writable"]
+trigger = "数据目录不可写"
+text = "**发生了什么**：数据目录 `{dir}` 无法写入，方寸阁无法保存数据。<br>**可以做什么**：请检查该目录的权限设置，或在\"设置\"中更换安装位置。"
+buttons = "更换安装位置 / 知道了"
+level = "error"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.data_dir.cloud"]
+trigger = "数据目录位于云盘/同步目录"
+text = "**发生了什么**：数据目录 `{dir}` 位于云盘或同步目录中，简历等明文数据会被自动同步到云端。<br>**可以做什么**：方寸阁不允许把数据放在这类位置，且不提供\"知情放行\"。请在\"设置\"中更换安装位置到本地非同步目录。"
+buttons = "更换安装位置"
+level = "error"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.result.logged"]
+trigger = "自检结果写入运行日志"
+text = "依赖自检结果已记入本地运行日志（`{dir}`）。自检全程在本机完成，未发起任何网络请求。"
+buttons = "打开日志目录"
+level = "info"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+[messages."depcheck.repair.confirm"]
+trigger = "用户点击\"修复安装\""
+text = "**发生了什么**：修复安装会重新运行安装程序，替换损坏的程序文件。<br>**可以做什么**：你的数据目录、配置与日志都不受影响。修复完成后请重新打开方寸阁。"
+buttons = "继续修复 / 取消"
+level = "info"
+section = "10.1 依赖自检与组件降级（P0，新增）"
+
+# ── 11.1 账户级授权状态（E23） ──
+
+[messages."email.auth.pending"]
+trigger = "未绑定、授权过期或被撤销"
+text = "**发生了什么**：邮箱尚未授权或授权已失效，自动同步已暂停，本次没有新增任何数据。<br>**可以做什么**：请重新授权邮箱后恢复同步。"
+buttons = "重新授权"
+level = "warning"
+section = "11.1 账户级授权状态（E23）"
+
+[messages."email.auth.failed"]
+trigger = "用户拒绝授权、凭证无效或认证失败"
+text = "**发生了什么**：邮箱授权失败（原因：{reason}），本次没有新增任何数据。<br>**可以做什么**：请检查邮箱地址与密码（或重新获取授权）后重试。"
+buttons = "重新授权 / 查看原因"
+level = "error"
+section = "11.1 账户级授权状态（E23）"
+
+[messages."email.auth.cert_changed"]
+trigger = "已信任证书指纹变化"
+text = "**发生了什么**：邮箱服务器的证书指纹发生变化，为安全起见已停止同步。<br>**可以做什么**：请确认该变化是否为邮箱服务商正常更新；确认后重新确认并恢复同步。"
+buttons = "重新确认 / 停止同步"
+level = "warning"
+section = "11.1 账户级授权状态（E23）"
+
+[messages."email.auth.revoked"]
+trigger = "用户主动解除绑定"
+text = "已解除邮箱绑定，授权凭据已从本机立即删除。历史同步记录仍保留引用。"
+buttons = "知道了"
+level = "info"
+section = "11.1 账户级授权状态（E23）"
+
+# ── 11.2 附件级结果状态（E24，八类） ──
+
+[messages."email.result.success"]
+trigger = "附件解析入库成功"
+text = "已成功导入 `{file_name}`，关联到人才 {talent}。"
+buttons = "查看人才"
+level = "success"
+section = "11.2 附件级结果状态（E24，八类）"
+
+[messages."email.result.failed"]
+trigger = "连接/传输/内容/解析类失败"
+text = "**发生了什么**：`{file_name}` 处理失败（{reason}），未保存任何数据。<br>**可以做什么**：可以点击重试；格式不支持、文件加密或损坏不会自动重试，需要你处理后手动重试。"
+buttons = "重试 / 查看原因"
+level = "error"
+section = "11.2 附件级结果状态（E24，八类）"
+
+[messages."email.result.duplicate"]
+trigger = "已处理过（账户＋文件夹＋服务器唯一标识＋附件序号）"
+text = "`{file_name}` 已处理过（{reason}），已跳过，未重复解析或入库。"
+buttons = "知道了"
+level = "info"
+section = "11.2 附件级结果状态（E24，八类）"
+
+[messages."email.result.suspected_duplicate"]
+trigger = "命中库内人才主判据"
+text = "**发生了什么**：`{file_name}` 的{field}与已有人才一致，疑似同一人。<br>**可以做什么**：已进入待处理清单，方寸阁不会自动新建或合并，请人工裁决。"
+buttons = "去处理"
+level = "warning"
+section = "11.2 附件级结果状态（E24，八类）"
+
+[messages."email.result.data_missing"]
+trigger = "无附件或附件为空"
+text = "该邮件没有附件或附件为空，未生成人才记录。"
+buttons = "知道了"
+level = "info"
+section = "11.2 附件级结果状态（E24，八类）"
+
+[messages."email.result.expired_undecided"]
+trigger = "疑似重复超 90 天未裁决"
+text = "**发生了什么**：`{file_name}` 的疑似重复事项已超过 {days} 天未裁决，待裁决内容已删除。<br>**可以做什么**：若仍需处理，可以重新同步该邮件。"
+buttons = "知道了"
+level = "info"
+section = "11.2 附件级结果状态（E24，八类）"
+
+# ── 11.3 同步过程与异常 ──
+
+[messages."email.sync.started"]
+trigger = "手动/自动同步开始"
+text = "正在同步邮箱 `{account}` 的 {folder}，同步在后台进行。"
+buttons = "查看进度"
+level = "info"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.interrupted"]
+trigger = "网络中断或客户端关闭"
+text = "**发生了什么**：同步被中断（{reason}），已成功的附件不会重复处理。<br>**可以做什么**：可以从断点继续同步。"
+buttons = "继续同步 / 知道了"
+level = "warning"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.connect_retry"]
+trigger = "连接失败自动重试（5/15/45 分钟）"
+text = "**发生了什么**：连接邮箱失败，将在 {minutes} 分钟后自动重试（第 {n}/3 次）。<br>**可以做什么**：可以手动重试，或检查网络与邮箱服务器设置。"
+buttons = "立即重试 / 取消"
+level = "warning"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.connect_failed_final"]
+trigger = "3 次重试均失败"
+text = "**发生了什么**：连接邮箱 `{account}` 失败，已重试 3 次，本次同步未完成。<br>**可以做什么**：请检查网络与邮箱服务器设置后手动重试。"
+buttons = "手动重试 / 查看设置"
+level = "error"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.readonly.note"]
+trigger = "用户查看只读说明"
+text = "邮箱同步全程只读：方寸阁不会发送邮件、不会删除邮件、也不会修改邮件的已读状态。"
+buttons = "知道了"
+level = "info"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.credential_note"]
+trigger = "用户查看凭据存储说明"
+text = "邮箱授权凭据仅保存在本机的 Windows 系统凭据存储中，不会进入数据目录、不会写入日志、也不会参与备份与同步。恢复备份后需要重新授权。"
+buttons = "知道了"
+level = "info"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.no_attachment_record_off"]
+trigger = "用户关闭\"无附件邮件记录\""
+text = "已关闭无附件邮件的记录生成，这类邮件不会再产生同步记录（此设置为本机偏好，不参与同步与备份）。"
+buttons = "知道了"
+level = "info"
+section = "11.3 同步过程与异常"
+
+[messages."email.sync.partial_success"]
+trigger = "同批部分失败"
+text = "**发生了什么**：本次同步 {count} 封邮件，{count} 封成功、{count} 封失败。<br>**可以做什么**：失败清单列出了每封邮件的原因，可以单条或批量重试。"
+buttons = "查看失败清单 / 重试全部"
+level = "warning"
+section = "11.3 同步过程与异常"
+
+# ── 12.1 配对级状态（E25） ──
+
+[messages."plugin.pair.pending"]
+trigger = "未配对、配对已解除或令牌过期"
+text = "**发生了什么**：浏览器插件尚未与方寸阁配对，或配对已失效，本次不抓取、不缓存任何简历内容。<br>**可以做什么**：请在方寸阁的\"设置-浏览器插件\"中完成配对。"
+buttons = "去配对"
+level = "warning"
+section = "12.1 配对级状态（E25）"
+
+[messages."plugin.pair.failed"]
+trigger = "配对码错误或用户拒绝授权"
+text = "**发生了什么**：插件配对失败（原因：{reason}），未写入任何数据。<br>**可以做什么**：请重新获取配对码后重试。"
+buttons = "重新配对 / 查看原因"
+level = "error"
+section = "12.1 配对级状态（E25）"
+
+[messages."plugin.pair.code_expired"]
+trigger = "配对码超过 10 分钟"
+text = "**发生了什么**：配对码已过期（有效期 {minutes} 分钟）。<br>**可以做什么**：请在方寸阁中重新生成配对码。"
+buttons = "重新生成"
+level = "error"
+section = "12.1 配对级状态（E25）"
+
+[messages."plugin.pair.locked"]
+trigger = "连续失败 5 次"
+text = "**发生了什么**：配对码连续错误 5 次，已锁定 {minutes} 分钟。<br>**可以做什么**：请等待解锁后再试，或在方寸阁中重新生成配对码。"
+buttons = "知道了"
+level = "error"
+section = "12.1 配对级状态（E25）"
+
+[messages."plugin.pair.unpaired"]
+trigger = "用户解除配对"
+text = "已解除插件配对，插件立即失效，配对令牌已从本机删除。历史抓取记录仍保留引用。"
+buttons = "知道了"
+level = "info"
+section = "12.1 配对级状态（E25）"
+
+# ── 12.2 抓取级结果状态（E26，八类） ──
+
+[messages."plugin.result.success"]
+trigger = "抓取解析入库成功"
+text = "已成功抓取并导入（来源：{site}），关联到人才 {talent}。"
+buttons = "查看人才"
+level = "success"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+[messages."plugin.result.failed"]
+trigger = "页面结构不识别或附件失败"
+text = "**发生了什么**：抓取失败（{reason}），未保存任何数据、未留下草稿。<br>**可以做什么**：可以点击重试；若该页面结构方寸阁暂不支持，请反馈页面地址。"
+buttons = "重试 / 知道了"
+level = "error"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+[messages."plugin.result.duplicate"]
+trigger = "双哈希均相同"
+text = "该页面内容已抓取过（{reason}），已跳过，未产生重复人才或版本。"
+buttons = "知道了"
+level = "info"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+[messages."plugin.result.suspected_duplicate"]
+trigger = "命中库内人才主判据"
+text = "**发生了什么**：抓取内容的{field}与已有人才一致，疑似同一人。<br>**可以做什么**：已进入待处理清单，方寸阁不会自动合并，请人工裁决。"
+buttons = "去处理"
+level = "warning"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+[messages."plugin.result.data_missing"]
+trigger = "属已适配简历页但无简历内容"
+text = "该页面没有可抓取的简历内容，未生成人才记录。"
+buttons = "知道了"
+level = "info"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+[messages."plugin.result.expired_undecided"]
+trigger = "疑似重复超 90 天未裁决"
+text = "**发生了什么**：该次抓取的疑似重复事项已超过 {days} 天未裁决，待裁决内容已删除。<br>**可以做什么**：若仍需处理，可以重新抓取该页面。"
+buttons = "知道了"
+level = "info"
+section = "12.2 抓取级结果状态（E26，八类）"
+
+# ── 12.3 抓取过程与异常 ──
+
+[messages."plugin.client_not_running"]
+trigger = "客户端未运行、扩展被禁用或通信失败"
+text = "**发生了什么**：方寸阁客户端未运行或无法连接，本次不抓取、不写入任何数据。<br>**可以做什么**：请先启动方寸阁客户端后重试。"
+buttons = "知道了"
+level = "warning"
+section = "12.3 抓取过程与异常"
+
+[messages."plugin.page_not_supported"]
+trigger = "非简历页或非已适配站点"
+text = "暂不支持该页面。方寸阁只在已适配的招聘简历页上抓取。"
+buttons = "知道了"
+level = "info"
+section = "12.3 抓取过程与异常"
+
+[messages."plugin.dual_source.partial_fail"]
+trigger = "同页在线＋附件双来源部分失败"
+text = "**发生了什么**：该页面同时有在线简历和附件，其中{reason}一侧失败。<br>**可以做什么**：已用可用一侧成功入库（附件优先），失败一侧的明细已记录在抓取记录中，可以查看后决定是否重试。"
+buttons = "查看抓取记录 / 重试"
+level = "warning"
+section = "12.3 抓取过程与异常"
+
+[messages."plugin.privacy.note"]
+trigger = "用户查看插件隐私说明"
+text = "插件只采集当前简历页面的相关内容并通过本机通道传给方寸阁，不采集浏览历史、Cookie、其他标签页或站点凭据，也不会向任何第三方服务器上传数据。"
+buttons = "知道了"
+level = "info"
+section = "12.3 抓取过程与异常"
+
+[messages."plugin.auto_mode.note"]
+trigger = "用户开启自动模式"
+text = "已开启自动抓取：访问已适配的简历页时会自动抓取一次，其他页面不触发。"
+buttons = "知道了"
+level = "info"
+section = "12.3 抓取过程与异常"
+
+[messages."plugin.snapshot.no_html"]
+trigger = "用户查看在线简历原件说明"
+text = "在线简历只保存结构化快照与正文文本，不保存可执行的 HTML 页面。"
+buttons = "知道了"
+level = "info"
+section = "12.3 抓取过程与异常"
+
+# ── 13. 同步冲突（FR-056、P1） ──
+
+[messages."sync.conflict.detected"]
+trigger = "两机同改同一投递或同一备注"
+text = "**发生了什么**：检测到 {count} 处冲突（另一台机器也修改了同一记录）。<br>**可以做什么**：方寸阁不会自动覆盖任何一方，两侧修改都已保留。请人工裁决保留哪一侧，裁决结果会记入同步记录。"
+buttons = "去裁决 / 稍后"
+level = "warning"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.conflict.resolved"]
+trigger = "冲突裁决完成"
+text = "已完成 {count} 处冲突裁决，结果已记入同步记录。"
+buttons = "查看同步记录"
+level = "success"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.conflict.duplicate_kept"]
+trigger = "只增实体冲突（时间线/合并记录/版本/导出记录）"
+text = "{count} 条只增记录在两机都存在，已按并集合并保留，无丢失无覆盖。"
+buttons = "知道了"
+level = "info"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.first_join.choice"]
+trigger = "新机首次接入"
+text = "**发生了什么**：这是新机器首次加入同步，不能用空库直接参与合并。<br>**可以做什么**：请选择接收对端的全量基线包，或先从备份恢复，再接入增量同步。首次全量包会在同步日志中留痕。"
+buttons = "接收全量包 / 从备份恢复"
+level = "warning"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.first_join.done"]
+trigger = "首次接入完成"
+text = "已完成首次接入，两机数据与时间线完全一致。"
+buttons = "知道了"
+level = "success"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.cipher.note"]
+trigger = "用户查看同步加密说明"
+text = "同步包在离开本机前已端到端加密，网盘侧只能看到密文，密钥不会上传。"
+buttons = "知道了"
+level = "info"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.recovery_key.lost"]
+trigger = "恢复密钥与全部已配对设备同时丢失"
+text = "**发生了什么**：恢复密钥与全部已配对设备都已丢失，同步包与备份无法解密。<br>**可以做什么**：方寸阁无法绕过加密恢复数据。请确认是否还有未同步的本机数据可用。"
+buttons = "知道了"
+level = "error"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.recovery_key.unsaved_reminder"]
+trigger = "用户未确认保存恢复密钥"
+text = "**发生了什么**：你还没有确认保存恢复密钥。自动备份与同步照常执行，但换机恢复时必须用到它。<br>**可以做什么**：请立即离线保存恢复密钥（写在纸上或存入密码管理器），确认后点击「我已保存」。"
+buttons = "我已保存 / 稍后提醒"
+level = "warning"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.dir.read_write_log"]
+trigger = "用户查看同步目录读写记录"
+text = "方寸阁只读写你指定的本地同步目录，不集成网盘 SDK、不调用其网络能力。读写结果记录在同步日志中。"
+buttons = "查看同步日志"
+level = "info"
+section = "13. 同步冲突（FR-056、P1）"
+
+[messages."sync.excluded.note"]
+trigger = "用户查看同步排除项"
+text = "以下内容不参与同步：邮箱凭据、插件配对令牌、配对关系、授权状态、游标、状态事件、本机用户偏好、列配置、同步记录、机器标识与数据目录指针。"
+buttons = "知道了"
+level = "info"
+section = "13. 同步冲突（FR-056、P1）"
+
+# ── 14. 备份与恢复（FR-052、P1） ──
+
+[messages."backup.started"]
+trigger = "备份开始"
+text = "正在备份全部业务数据（含原件与索引），备份在后台进行。"
+buttons = "查看进度"
+level = "info"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.done"]
+trigger = "备份完成"
+text = "备份完成（{size}），文件在 `{dir}`。备份包已强制加密，恢复密钥与多机同步为同一密钥体系。"
+buttons = "打开目录 / 知道了"
+level = "success"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.target.invalid"]
+trigger = "默认备份目标被云盘重定向或未通过路径校验"
+text = "**发生了什么**：默认备份目录 `{dir}` 被云盘重定向或未通过路径安全校验，自动备份已暂停。<br>**可以做什么**：请改选本地非同步目录；在改选前自动备份会持续暂停并提示，不会静默跳过。"
+buttons = "改选目录"
+level = "warning"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.missed_schedule"]
+trigger = "错过计划备份"
+text = "**发生了什么**：上次计划的自动备份未执行（{reason}）。<br>**可以做什么**：本次启动会补执行一次；你也可以手动立即备份。"
+buttons = "立即备份 / 知道了"
+level = "warning"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.failed"]
+trigger = "备份失败"
+text = "**发生了什么**：备份失败（{reason}），{dir} 下没有生成完整备份包。<br>**可以做什么**：请检查目标磁盘空间与权限后重试。"
+buttons = "重试 / 查看原因"
+level = "error"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.confirm"]
+trigger = "恢复前确认"
+text = "**发生了什么**：恢复会**覆盖当前全部数据**，当前的人才、投递、备注等都会被备份包中的内容替换。<br>**可以做什么**：建议先备份当前数据再恢复。恢复前会校验备份包完整性，校验和不符会拒绝恢复。"
+buttons = "我已确认，恢复 / 先备份当前数据 / 取消"
+level = "warning"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.checksum_failed"]
+trigger = "备份包校验和不符"
+text = "**发生了什么**：备份包完整性校验失败（校验和不符），已拒绝恢复，当前数据未受影响。<br>**可以做什么**：该备份包可能已损坏或被篡改，请改用其他备份包。"
+buttons = "知道了"
+level = "error"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.done"]
+trigger = "恢复完成"
+text = "恢复完成，数据完整可读。邮箱授权与插件配对需要重新完成（凭据未随备份恢复）。"
+buttons = "知道了"
+level = "success"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.reauth_needed"]
+trigger = "恢复后提示重新授权"
+text = "备份不含邮箱凭据、插件配对令牌、邮箱游标与状态事件。请重新授权邮箱并重新配对浏览器插件。"
+buttons = "去授权 / 稍后"
+level = "info"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.tombstone_merged"]
+trigger = "恢复时合并墓碑"
+text = "已合并当前、备份内、本机副本与同步侧的删除墓碑并统一重放，确保已彻底删除的人才不会复活。"
+buttons = "知道了"
+level = "info"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.restore.resurrection_risk"]
+trigger = "整机与全部墓碑副本同时丢失"
+text = "**发生了什么**：未找到任何墓碑副本，恢复旧备份后可能存在已彻底删除的人才被复活。<br>**可以做什么**：请在人才库中核查是否存在不应出现的人才，并手工彻底删除。"
+buttons = "去核查"
+level = "warning"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.cipher.note"]
+trigger = "用户查看备份加密说明"
+text = "备份强制加密且不可关闭。数据密钥由设备密钥与恢复密钥双包装：单机未配对或换机时凭恢复密钥即可解包。"
+buttons = "知道了"
+level = "info"
+section = "14. 备份与恢复（FR-052、P1）"
+
+[messages."backup.key_rotation.note"]
+trigger = "密钥轮换"
+text = "已生成新的数据密钥并重新包装，新备份使用新密钥；旧备份按其密钥版本仍可解密。"
+buttons = "知道了"
+level = "info"
+section = "14. 备份与恢复（FR-052、P1）"

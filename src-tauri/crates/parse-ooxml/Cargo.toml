@@ -1,0 +1,16 @@
+[package]
+name = "fangcunge-parse-ooxml"
+description = "方寸阁 DOCX/PPTX 解析（zip + quick-xml，不执行宏/脚本/外部引用）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+zip = { workspace = true }
+quick-xml = { workspace = true }

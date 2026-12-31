@@ -1,0 +1,24 @@
+[package]
+name = "fangcunge-depcheck"
+description = "方寸阁启动期依赖自检（8 项纯本地检查，全程零网络请求）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-msgcatalog = { path = "../msgcatalog" }
+fangcunge-pathguard = { path = "../pathguard" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

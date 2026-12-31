@@ -1,0 +1,15 @@
+[package]
+name = "fangcunge-parse-cfb"
+description = "方寸阁 DOC/PPT 解析（纯 Rust CFB 复合文档，替代 LibreOffice）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+cfb = { workspace = true }

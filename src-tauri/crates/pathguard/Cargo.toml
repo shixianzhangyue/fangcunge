@@ -1,0 +1,19 @@
+[package]
+name = "fangcunge-pathguard"
+description = "方寸阁路径治理：五类目录规范化真实路径校验 + 云盘检测 + 安装期校验"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

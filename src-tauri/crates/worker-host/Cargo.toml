@@ -1,0 +1,21 @@
+[package]
+name = "fangcunge-worker-host"
+description = "方寸阁解析子进程宿主：Job Object 绑定、硬超时 kill、零出站"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }

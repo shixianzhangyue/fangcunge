@@ -1,0 +1,20 @@
+[package]
+name = "fangcunge-logpipe"
+description = "方寸阁结构化日志与脱敏（始终脱敏，不受展示开关影响）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

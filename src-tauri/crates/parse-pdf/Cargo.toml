@@ -1,0 +1,16 @@
+[package]
+name = "fangcunge-parse-pdf"
+description = "方寸阁 PDF 解析（pdfium 文本抽取；无文本层则渲染位图交 OCR）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+pdfium-render = { workspace = true }
+image = { workspace = true }

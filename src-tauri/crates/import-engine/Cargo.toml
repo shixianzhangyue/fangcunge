@@ -1,0 +1,32 @@
+[package]
+name = "fangcunge-import-engine"
+description = "方寸阁导入引擎：任务/条目状态机、守恒、幂等、判重、队列控制、预览态"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-core-idgen = { path = "../core-idgen" }
+fangcunge-storage = { path = "../storage" }
+fangcunge-parse-core = { path = "../parse-core" }
+fangcunge-parse-ooxml = { path = "../parse-ooxml" }
+fangcunge-parse-cfb = { path = "../parse-cfb" }
+fangcunge-parse-html = { path = "../parse-html" }
+fangcunge-parse-pdf = { path = "../parse-pdf" }
+fangcunge-parse-image = { path = "../parse-image" }
+fangcunge-parse-ocr = { path = "../parse-ocr" }
+fangcunge-resume-struct = { path = "../resume-struct" }
+rusqlite = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

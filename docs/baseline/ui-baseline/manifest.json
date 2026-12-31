@@ -1,0 +1,207 @@
+{
+  "baseline_version": "1.0",
+  "frozen_at": "2026-12-30",
+  "frozen_status": "p0_frozen",
+  "source_product": "飞书招聘",
+  "source_version": null,
+  "captured_by": "产品负责人",
+  "captured_date": "2026-12-30",
+  "display_context": {
+    "resolution": null,
+    "dpi_scale": null,
+    "note": "待补充（Q-B2）。NFR-19 像素级比对须在同一分辨率与缩放下进行；补齐前 pixel 模式不启用，全部按 structure 判定。"
+  },
+  "usage_boundary": {
+    "allowed": [
+      "布局结构对标",
+      "交互入口位置对标"
+    ],
+    "prohibited": [
+      "直接搬用图标、图片、配色方案、字体文件（SRS 1.5 参考资料 4：不复制其代码与素材）",
+      "照搬飞书专属业务概念（面试得分、隐藏已读、招聘类型、锁定状态、是否熟人内推、面试有通过的轮数）"
+    ]
+  },
+  "items": [
+    {
+      "id": "filter.chip_overview",
+      "category": "filter",
+      "target_screen": "人才库-筛选器",
+      "image": "filter/filter-chip-overview.png",
+      "sha256": "7284e9a9efbc4dedd249f83b44d8d1274bb1f90080eeb6e0ad36be79c43b3d26",
+      "image_size": "2536x410",
+      "interaction_steps": "interaction-steps/filter.chip_overview.md",
+      "interaction_steps_status": "frozen",
+      "covers": [
+        "FR-014",
+        "AC-16"
+      ],
+      "compare_mode": "structure",
+      "scope_note": "仅对标 chip 排列结构、下拉箭头、单独删除按钮、添加筛选入口、保存/清空图标按钮的布局与位置；筛选项集合按 SRS FR-013 裁剪，不照搬飞书 29 项。",
+      "notes": "截图含 29 个筛选项，其中面试得分为 AC-60 严禁项，隐藏已读/锁定状态/招聘类型/是否熟人内推/面试有通过的轮数为范围外或无字段项，均不实现。详见 BASELINE_VERSION.md 第 3 章。",
+      "interaction_steps_frozen_at": "2026-12-30"
+    },
+    {
+      "id": "layout.home",
+      "category": "layout",
+      "target_screen": "工作台（默认首页）",
+      "image": "layout/feishu-home.png",
+      "sha256": "96c8d0588aefa5f0aba89b08b037fc1e5be8e0cb99b6a1ebc2a588264b785b37",
+      "image_size": "3200x1662",
+      "interaction_steps": "interaction-steps/layout.home.md",
+      "interaction_steps_status": "frozen",
+      "covers": [
+        "FR-001",
+        "AC-61",
+        "AC-70"
+      ],
+      "compare_mode": "structure",
+      "scope_note": "对标左侧导航（工作台/人才库/职位/投递/数据分析/设置）、中部工作区、右侧详情区的布局结构。工作台九项指标按 FR-001⑤ 冻结口径实现，不照搬飞书指标项。",
+      "notes": "飞书首页中属本产品范围外的模块（如面试日程）不实现（1.3.2 无日程提醒）。待标注不实现区域（Q-B7）。",
+      "interaction_steps_frozen_at": "2026-12-30"
+    },
+    {
+      "id": "layout.talent_list",
+      "category": "layout",
+      "target_screen": "人才库-列表",
+      "image": "layout/feishu-talent-list.png",
+      "sha256": "382c1b2663a4046147e12b1404fe6f512063b3064ea7acfb9057a1c6c275bb49",
+      "image_size": "3200x1662",
+      "interaction_steps": "interaction-steps/layout.talent_list.md",
+      "interaction_steps_status": "frozen",
+      "covers": [
+        "FR-012",
+        "AC-16"
+      ],
+      "compare_mode": "structure",
+      "scope_note": "对标列表区、筛选器区、分页控件的布局结构。列集合按 FR-012（姓名/性别/年龄/学历/学校/最近公司/最近职位/工作年限/期望城市/来源渠道/更新时间/标签/投递概况）；标签列在 FR-018 交付前隐藏。",
+      "notes": "分页 20/50/100，默认按更新时间倒序（FR-012）。自定义列与排序属 FR-017（P1），交付前用默认列集。",
+      "interaction_steps_frozen_at": "2026-12-30"
+    },
+    {
+      "id": "layout.candidate_detail",
+      "category": "layout",
+      "target_screen": "人才详情页",
+      "image": "layout/feishu-candidate-detail.png",
+      "sha256": "efc26b6ab0cfb137defe78a7088d0ce51454d2eb11d5e12975fd21813dea35e1",
+      "image_size": "3200x1662",
+      "interaction_steps": "interaction-steps/layout.candidate_detail.md",
+      "interaction_steps_status": "frozen",
+      "covers": [
+        "FR-016",
+        "AC-28"
+      ],
+      "compare_mode": "structure",
+      "scope_note": "对标六分区布局：标准简历、简历版本、投递记录、备注、来源记录、操作时间线。来源记录分区在 P1 交付前隐藏（FR-016）。",
+      "notes": "详情页不得出现任何评估/评价/评分入口（AC-60）。",
+      "interaction_steps_frozen_at": "2026-12-30"
+    },
+    {
+      "id": "layout.job",
+      "category": "layout",
+      "target_screen": "职位页 / 职位-投递视图",
+      "image": "layout/feishu-job.png",
+      "sha256": "fb89573ec7241bf26391bf26077221fd9f62a0ce330ca080a289b424dc3847f1",
+      "image_size": "3200x1662",
+      "interaction_steps": "interaction-steps/layout.job.md",
+      "interaction_steps_status": "frozen",
+      "covers": [
+        "FR-028",
+        "FR-030",
+        "AC-09",
+        "AC-10"
+      ],
+      "compare_mode": "structure",
+      "scope_note": "对标职位列表与职位-投递视图（按阶段分组）的布局结构。",
+      "notes": "无职位审批流（1.3.2）。职位复制/模板属 FR-031（P2），不实现不预留入口。",
+      "interaction_steps_frozen_at": "2026-12-30"
+    }
+  ],
+  "pending_items": [
+    {
+      "id": "kanban.drag.*",
+      "category": "kanban_drag",
+      "covers": [
+        "FR-039",
+        "AC-66"
+      ],
+      "priority": "P1",
+      "status": "not_captured",
+      "note": "待采集。P1 不阻塞 M0。"
+    },
+    {
+      "id": "shortcut.*",
+      "category": "shortcut",
+      "covers": [
+        "FR-055",
+        "AC-62"
+      ],
+      "priority": "P1",
+      "status": "not_captured",
+      "note": "待采集，且需同时提供《快捷键清单》。P1 不阻塞 M0。"
+    },
+    {
+      "id": "context_menu.*",
+      "category": "context_menu",
+      "covers": [
+        "FR-055",
+        "AC-62"
+      ],
+      "priority": "P1",
+      "status": "not_captured",
+      "note": "待采集。P1 不阻塞 M0。"
+    }
+  ],
+  "pending_questions": [
+    "Q-B2"
+  ],
+  "validation_rules": {
+    "compare_mode_structure": "仅比对布局结构与交互入口是否存在，不做像素级判定",
+    "compare_mode_pixel": "间距/字号偏差 ≤2px 不判定失败（NFR-19）；当前未启用，待 Q-B2 补齐分辨率与 DPI",
+    "no_baseline": "清单中不存在的界面不作为验收项，脚本输出「跳过（无基线）」而非「通过」（NFR-19）",
+    "interaction_steps_required": "无交互步骤的项不得判定通过（第 5 章）",
+    "report_must_record": "验收报告须记录所用 baseline_version"
+  },
+  "scope_annotations": "interaction-steps/layout-scope-annotations.md",
+  "resolved_questions": {
+    "Q-B3": "手机/邮箱/毕业时间不纳入筛选项（三者均不在 FR-013 一级清单 14 项内）",
+    "Q-B4": "交互步骤由研发按截图起草、用户核对确认；已全部完成并冻结",
+    "Q-B5": "确认剔除「面试得分」等 AC-60 严禁项；已在 scope-annotations 与各交互步骤中逐项标注",
+    "Q-B6": "筛选项名称统一用 SRS 术语；已建术语映射表（scope-annotations 第 6 章）",
+    "Q-B7": "已标注「本产品不实现」区域；见 scope-annotations 各章",
+    "Q-B8": "「最近搜索」chip 与列表项「星标」收藏均不实现（不在 SRS 需求内；星标需新增字段，4.3 第 12 条禁止自行设定口径）",
+    "Q-B9": "职位表格不保留「待入职」列（SRS FR-034 无此阶段）",
+    "Q-B10": "空状态插画素材必须自研（SRS 1.5 参考资料 4「不复制其代码与素材」）",
+    "Q-B11": "飞书首页「更多功能」区块不实现（功能入口已由左侧导航 6 项覆盖）"
+  },
+  "ac60_violations_found": {
+    "filter.chip_overview": [
+      "面试得分",
+      "面试有通过的轮数"
+    ],
+    "layout.home": [
+      "简历评估阶段区块",
+      "面试官未评价",
+      "评估通过 chip",
+      "未评价/已评价标签页",
+      "面试结论",
+      "待分配简历"
+    ],
+    "layout.talent_list": [
+      "面试得分",
+      "面试有通过的轮数"
+    ],
+    "layout.candidate_detail": [
+      "简历评估阶段",
+      "面试结论列",
+      "面试官筛选项",
+      "已面轮次筛选项",
+      "面试结论筛选项"
+    ],
+    "layout.job": [
+      "简历评估列"
+    ],
+    "disposition": "全部标注为禁止，不实现、不预留入口（AC-60、项目红线第三条）"
+  },
+  "p0_frozen_at": "2026-12-30",
+  "p0_frozen_note": "P0 相关 5 项基线图 + 交互步骤 + 裁剪标注已全部冻结；pixel 模式待 Q-B2 补齐分辨率/DPI 后启用，当前按 structure 判定，已满足 NFR-19 P0 验收要求。P1 基线（看板/快捷键/右键菜单）待采集，不阻塞 M0。"
+}

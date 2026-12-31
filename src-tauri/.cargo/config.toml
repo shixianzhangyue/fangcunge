@@ -1,0 +1,23 @@
+# 方寸阁 cargo 配置
+#
+# Q-W2a 已确认：静态链接 CRT，消除 VC++ Runtime 运行时依赖
+# Q-E3 已确认：构建产物放 D 盘（C 盘仅 52.5 GB 可用）
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[build]
+# 构建产物统一放 D 盘，避免占用 C 盘
+target-dir = "D:/cargo-target/fangcunge"
+
+[term]
+color = "always"
+verbose = false
+
+[alias]
+# M0 验收脚本
+ac-all = ["test", "--workspace", "--", "--nocapture"]
+ac51 = ["test", "-p", "fangcunge-core-idgen", "--", "--nocapture"]
+ac47 = ["test", "-p", "fangcunge-storage", "--", "--nocapture"]
+ac71 = ["test", "-p", "fangcunge-pathguard", "--", "--nocapture"]
+ac52 = ["test", "-p", "fangcunge-dirlock", "-p", "fangcunge-dataptr", "-p", "fangcunge-installer-guard", "--", "--nocapture"]

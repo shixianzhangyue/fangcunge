@@ -1,0 +1,17 @@
+[package]
+name = "fangcunge-parse-ocr"
+description = "方寸阁 OCR：PP-OCRv4 det+rec（ort + 内置 onnxruntime），并发≤2，暴露置信度"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+fangcunge-parse-image = { path = "../parse-image" }
+image = { workspace = true }
+ort = { workspace = true }

@@ -1,0 +1,32 @@
+[package]
+name = "fangcunge-parse-worker"
+description = "方寸阁解析子进程：进程级隔离、硬超时 kill、零网络能力"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "parse-worker"
+path = "src/main.rs"
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+fangcunge-parse-ooxml = { path = "../parse-ooxml" }
+fangcunge-parse-cfb = { path = "../parse-cfb" }
+fangcunge-parse-html = { path = "../parse-html" }
+fangcunge-parse-pdf = { path = "../parse-pdf" }
+fangcunge-parse-image = { path = "../parse-image" }
+fangcunge-parse-ocr = { path = "../parse-ocr" }
+fangcunge-resume-struct = { path = "../resume-struct" }
+fangcunge-import-engine = { path = "../import-engine" }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }

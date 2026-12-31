@@ -1,0 +1,17 @@
+[package]
+name = "fangcunge-core-domain"
+description = "方寸阁实体、值对象与枚举（无 IO 依赖，纯逻辑）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-core-idgen = { path = "../core-idgen" }
+uuid = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }

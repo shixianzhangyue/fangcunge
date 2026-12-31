@@ -1,0 +1,15 @@
+[package]
+name = "fangcunge-parse-html"
+description = "方寸阁 HTML 解析（lol_html 仅读本地字节，不渲染、不加载外部资源）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+encoding_rs = { workspace = true }

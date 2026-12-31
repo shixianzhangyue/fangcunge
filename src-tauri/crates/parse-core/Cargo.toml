@@ -1,0 +1,16 @@
+[package]
+name = "fangcunge-parse-core"
+description = "方寸阁解析核心：格式识别、九类失败映射、安全上限、硬超时、解析结果判定"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }

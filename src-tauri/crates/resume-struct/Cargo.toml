@@ -1,0 +1,15 @@
+[package]
+name = "fangcunge-resume-struct"
+description = "方寸阁简历结构化抽取（规则引擎，中英文双语，八大模块，缺失留空不编造）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,33 @@
+[package]
+name = "fangcunge-m0-acceptance"
+description = "方寸阁 M0 验收脚本：AC-47 / AC-51 / AC-52 / AC-71 / EXT-07"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "m0-acceptance"
+path = "src/main.rs"
+
+[dependencies]
+fangcunge-core-idgen = { path = "../core-idgen" }
+fangcunge-storage = { path = "../storage" }
+fangcunge-pathguard = { path = "../pathguard" }
+fangcunge-dirlock = { path = "../dirlock" }
+fangcunge-dataptr = { path = "../dataptr" }
+fangcunge-installer-guard = { path = "../installer-guard" }
+fangcunge-depcheck = { path = "../depcheck" }
+fangcunge-msgcatalog = { path = "../msgcatalog" }
+uuid = { workspace = true }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true }

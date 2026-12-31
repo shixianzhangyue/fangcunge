@@ -1,0 +1,22 @@
+[package]
+name = "fangcunge-storage"
+description = "方寸阁存储层：SQLite WAL + 迁移器 + 只追加约束 + 脱敏豁免通道"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-core-idgen = { path = "../core-idgen" }
+rusqlite = { workspace = true }
+uuid = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

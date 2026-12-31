@@ -1,0 +1,19 @@
+[package]
+name = "fangcunge-core-idgen"
+description = "方寸阁主键与逻辑时钟：UUIDv7 + HLC + 机器标识 + 序号"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+uuid = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

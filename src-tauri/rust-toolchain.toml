@@ -1,0 +1,7 @@
+[toolchain]
+# Q-E2 已确认：锁定 Rust 1.101.0（2026-12-22）
+# 变更须走 changelog；升级前须全量重跑 M0 验收脚本
+channel = "1.101.0"
+components = ["rustfmt", "clippy"]
+profile = "default"
+targets = ["x86_64-pc-windows-msvc"]

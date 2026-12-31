@@ -1,0 +1,15 @@
+[package]
+name = "fangcunge-parse-image"
+description = "方寸阁图片解析（解码、像素上限前置拦截、倾斜模糊判定）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+fangcunge-parse-core = { path = "../parse-core" }
+image = { workspace = true }
