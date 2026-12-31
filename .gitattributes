@@ -1,0 +1,77 @@
+# 方寸阁 .gitattributes
+#
+# 用途：锁定换行符，避免不同平台检出时字节不一致。
+#
+# 🔴 起因（2026-12-31 CI Run #3）：
+#   仓库无 .gitattributes，且 Windows runner 的 core.autocrlf=true，
+#   检出时把 src-tauri/vendor/ocr/ppocr_keys_v1.txt 的 6622 个 LF 转成 CRLF，
+#   导致 vendor 哈希校验失败（1 computed checksum did NOT match）。
+#   本地能过是因为工作区文件未被转换。
+#
+# 原则：
+#   1. 二进制与哈希受校验的文件 → -text，Git 不做任何换行转换
+#   2. 许可文本 / 模型字典等需逐字节保持的文件 → 显式 text=auto 或 eol=lf
+#   3. Windows 脚本保留 CRLF，Shell 脚本强制 LF
+
+# ─────────────────────────────────────────────────────────────
+# 🔴 vendor：哈希受校验的二进制与模型，一律禁止换行转换
+# 校验方式见 src-tauri/vendor/VENDOR.md §7
+# ─────────────────────────────────────────────────────────────
+src-tauri/vendor/** -text
+*.dll   -text
+*.onnx  -text
+*.exe   -text
+*.ico   -text
+*.png   -text
+*.jpg   -text
+*.jpeg  -text
+*.pdf   -text
+*.doc   -text
+*.docx  -text
+*.ppt   -text
+*.pptx  -text
+
+# OCR 字典：逐字节敏感（CTC 解码依赖精确字符序列），禁止转换
+src-tauri/vendor/ocr/ppocr_keys_v1.txt -text
+
+# ─────────────────────────────────────────────────────────────
+# 许可文本：内容需逐字节保持（Apache-2.0 要求原样保留），禁止转换
+# ─────────────────────────────────────────────────────────────
+src-tauri/vendor/**/LICENSE* -text
+src-tauri/vendor/**/NOTICE* -text
+src-tauri/vendor/**/ThirdPartyNotices.txt -text
+
+# ─────────────────────────────────────────────────────────────
+# SQL 迁移：跨平台一致性优先，统一 LF
+# 迁移脚本经 checksum 校验，换行差异会触发误报
+# ─────────────────────────────────────────────────────────────
+src-tauri/migrations/*.sql text eol=lf
+
+# ─────────────────────────────────────────────────────────────
+# 文案表：TOML 由 gen-messages.py 生成，跨平台需一致
+# ─────────────────────────────────────────────────────────────
+*.toml text eol=lf
+
+# NSIS 钩子：Windows 专用，保留 CRLF（NSIS 编译器在 Windows 上运行）
+*.nsh  text eol=crlf
+
+# Shell 脚本：必须 LF（CRLF 会导致 /usr/bin/env^M 错误）
+*.sh   text eol=lf
+
+# Python 脚本：统一 LF
+*.py   text eol=lf
+
+# YAML 工作流：统一 LF
+*.yml  text eol=lf
+*.yaml text eol=lf
+
+# ─────────────────────────────────────────────────────────────
+# 其他文本：按平台自动处理（默认行为）
+# ─────────────────────────────────────────────────────────────
+*.rs   text
+*.ts    text
+*.tsx   text
+*.json  text
+*.md    text
+*.html  text
+*.css   text

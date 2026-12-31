@@ -151,6 +151,14 @@ jobs:
           set -euo pipefail
           echo "核对 VENDOR.md 记录的 SHA-256…"
           # 显式列出二进制与模型，不含许可文本（许可文本变更不应触发哈希校验失败）
+          #
+          # 🔴 换行符依赖 .gitattributes：这些文件标了 -text（text: unset），
+          #    Git 检出时不做换行转换，runner 上字节 = 提交字节 = 原始字节。
+          #    Run #3 曾因缺 .gitattributes + core.autocrlf=true，导致
+          #    ppocr_keys_v1.txt 的 6622 个 LF 被转成 CRLF 而校验失败。
+          #    若此处再次失败，先查 .gitattributes 是否被改动，不要放宽校验。
+          echo "确认 .gitattributes 生效（text 应为 unset）："
+          git check-attr text -- pdfium/pdfium.dll ocr/ppocr_keys_v1.txt
           sha256sum -c <<'EOF'
           f8cea576810eeec19bb58c26a9119759c50d9e418d6be39057e6b1437ef7f760 *pdfium/pdfium.dll
           d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9 *ocr/ch_PP-OCRv4_det_mobile.onnx
