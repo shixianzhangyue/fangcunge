@@ -95,6 +95,34 @@ jobs:
           key: vendor-${{ hashFiles('src-tauri/vendor/**') }}
           restore-keys: vendor-
 
+      # 🔴 必须先构建前端，Rust 编译才能过（Run #2 教训）：
+      #    app crate 用 `tauri::generate_context!()`，该宏在**编译期**读取
+      #    tauri.conf.json 的 frontendDist（`../../../src/dist`）。
+      #    src/dist 被 .gitignore 排除、不入库，runner 上不存在 →
+      #    `cargo check --all-targets` 在 fangcunge-app 处失败（本地已复现：
+      #    移走 src/dist 后退出码 101，「could not compile fangcunge-app」）。
+      #    本地能过是因为 src/dist 已存在（之前手动 vite build 过）。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: 安装前端依赖
+        run: npm ci
+
+      - name: 构建前端（生成 src/dist，供 generate_context! 编译期读取）
+        run: npx vite build
+
+      - name: 确认前端产物存在
+        shell: bash
+        run: |
+          if [ ! -f src/dist/index.html ]; then
+            echo "::error::src/dist/index.html 不存在，generate_context! 编译期会失败"
+            exit 1
+          fi
+          echo "✅ src/dist 已生成："
+          ls -la src/dist/
+
       - name: 编译检查
         working-directory: src-tauri
         env:
