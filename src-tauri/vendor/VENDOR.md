@@ -15,14 +15,55 @@
 | `onnxruntime/onnxruntime_providers_shared.dll` | 0.02 MB | — | 同上 | `v1.32.0` |
 | **合计** | **42.09 MB** | — | — | — |
 
+### 1.1 许可文本（非运行时依赖，随包分发必需）
+
+| 文件 | 行数 | 内容 |
+|---|---|---|
+| `pdfium/LICENSE` | 9 | bblanchon/pdfium-binaries 打包仓库 MIT |
+| `pdfium/LICENSE-PDFium-Upstream.txt` | 230 | Chromium pdfium 上游许可（BSD-3-Clause + Apache-2.0 + 第三方） |
+| `onnxruntime/LICENSE` | 21 | onnxruntime MIT |
+| `onnxruntime/ThirdPartyNotices.txt` | 6325 | onnxruntime 内嵌第三方组件清单（含 LGPL 项） |
+| `ocr/LICENSE-PaddleOCR.txt` | 203 | PaddleOCR Apache-2.0（字典来源） |
+| `ocr/LICENSE-RapidOCR.txt` | 203 | RapidOCR Apache-2.0（模型来源） |
+
+> 许可文本不参与解析运行，**不计入安装包体积预算**（NFR-39）。
+> `ThirdPartyNotices.txt` 334 KB 体积较大，安装包如需精简可只保留 `LICENSE` 并在文档中指向在线全文；
+> **但公开仓库必须保留全文**。
+
 ## 2. 许可
 
-| 组件 | 许可 | 随包分发 |
-|---|---|---|
-| pdfium | BSD-3-Clause（`pdfium/LICENSE`） | ✅ 允许 |
-| PP-OCRv4 模型 | Apache-2.0 | ✅ 允许 |
-| ppocr_keys_v1.txt | Apache-2.0 | ✅ 允许 |
-| onnxruntime | MIT | ✅ 允许 |
+> **随包分发必须附带对应许可文本**（公开仓库与安装包分发均适用）。
+> 各许可文本已落地到对应目录，见下表「许可文本」列。
+
+| 组件 | 许可 | 许可文本 | 随包分发 |
+|---|---|---|---|
+| pdfium（Chromium 上游） | **BSD-3-Clause + Apache-2.0 + 第三方混合** | `pdfium/LICENSE-PDFium-Upstream.txt` | ✅ 允许（须保留版权声明） |
+| pdfium-binaries（打包仓库） | MIT | `pdfium/LICENSE` | ✅ 允许 |
+| PP-OCRv4 模型 | Apache-2.0 | `ocr/LICENSE-PaddleOCR.txt`、`ocr/LICENSE-RapidOCR.txt` | ✅ 允许（须保留 NOTICE 声明） |
+| ppocr_keys_v1.txt | Apache-2.0 | 同上 | ✅ 允许 |
+| onnxruntime | MIT | `onnxruntime/LICENSE` | ✅ 允许 |
+| onnxruntime 第三方组件 | 见 notices | `onnxruntime/ThirdPartyNotices.txt`（6325 行） | ✅ 允许（须随包保留） |
+
+### 2.1 许可口径修正（2026-12-31）
+
+| 项 | 原记录 | 实际 | 处置 |
+|---|---|---|---|
+| pdfium 许可 | `BSD-3-Clause（pdfium/LICENSE）` | `pdfium/LICENSE` 是**打包仓库 bblanchon/pdfium-binaries 的 MIT**，不是 pdfium 上游许可；pdfium 上游（Chromium）为 **BSD-3-Clause + Apache-2.0 + 第三方混合** | 补 `pdfium/LICENSE-PDFium-Upstream.txt`（上游 `LICENSE` 原文） |
+| 打包仓库 `licenses/` 目录 | `pdfium/LICENSE` 末尾声明「See the licenses/ directory」 | 该目录**不在发布包内**（API 查 `chromium/8244` 返回 404） | 上游许可已单独落地；如需完整第三方清单需从 Chromium 源码树取 |
+| onnxruntime 第三方 | 未记录 | onnxruntime 二进制**内嵌第三方组件**（含 LGPL 项），MIT 许可不覆盖 | 补 `onnxruntime/ThirdPartyNotices.txt` |
+| OCR 模型许可来源 | 只写「Apache-2.0」 | 模型来自 RapidOCR 转换，字典来自 PaddleOCR，两者版权方不同 | 两份许可文本均落地 |
+
+### 2.2 Apache-2.0 附加义务
+
+PP-OCRv4 模型与字典为 Apache-2.0，除保留许可文本外还须：
+
+| 义务 | 落地 |
+|---|---|
+| 保留版权与许可声明 | `ocr/LICENSE-*.txt` 已含 |
+| 声明修改（若修改过） | 本项目**未修改**模型权重与字典，仅原样内置 |
+| 保留 NOTICE（若上游有） | PaddleOCR `release/2.7` 无 `NOTICE` 文件（HTTP 404），RapidOCR 仅有 `LICENSE` |
+
+> **未完成项**：`pdfium/LICENSE` 声明的第三方 `licenses/` 目录未随包取得；若将来对外分发安装包，需从 Chromium 源码树补齐 pdfium 内嵌的第三方许可清单。
 
 ## 3. 运行时定位
 
@@ -129,17 +170,30 @@ ort + onnxruntime 对动态维度支持正常，两个模型均加载成功。
 ```bash
 # 校验全部 vendor 文件哈希
 cd src-tauri/vendor
-sha256sum pdfium/pdfium.dll ocr/* onnxruntime/*.dll
+sha256sum pdfium/pdfium.dll ocr/*.onnx ocr/ppocr_keys_v1.txt onnxruntime/*.dll
+
+# 校验许可文本齐备（公开仓库与分发前必跑）
+for f in pdfium/LICENSE pdfium/LICENSE-PDFium-Upstream.txt \
+         onnxruntime/LICENSE onnxruntime/ThirdPartyNotices.txt \
+         ocr/LICENSE-PaddleOCR.txt ocr/LICENSE-RapidOCR.txt; do
+  [ -s "$f" ] && echo "OK  $f" || echo "缺失 $f"
+done
 ```
 
 或运行 `fangcunge-depcheck`（M0 已实现 `depcheck` crate，含 8 项纯本地自检）。
+
+> 注意：原校验命令 `sha256sum pdfium/pdfium.dll ocr/* onnxruntime/*.dll` 会把许可文本一起纳入哈希范围，
+> 现已改为显式列出二进制与模型文件，避免许可文本变更导致哈希校验误报。
 
 ## 8. 升级规则
 
 | 组件 | 升级方式 |
 |---|---|
-| pdfium | 替换 dll + 更新本文档哈希 + 跑九格式回归 |
-| OCR 模型 | 替换 onnx + 字典 + 跑 OCR 质量校验 |
+| pdfium | 替换 dll + 更新本文档哈希 + **同步更新上游许可文本** + 跑九格式回归 |
+| OCR 模型 | 替换 onnx + 字典 + **确认新版本许可未变更** + 跑 OCR 质量校验 |
+| onnxruntime | 替换 dll + **同步更新 `ThirdPartyNotices.txt`**（第三方清单随版本变化）+ 编译验证 |
 | 依赖 crate | 改 `Cargo.toml` + `cargo update -p <crate>` + 编译验证 |
+
+**禁止**：运行期联网下载或更新以上任何组件（EXT-08）。
 
 **禁止**：运行期联网下载或更新以上任何组件（EXT-08）。
