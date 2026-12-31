@@ -1,0 +1,182 @@
+name: 方寸阁 CI
+
+# 触发：推送任意分支、PR、手动
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支新推送时取消进行中的旧任务（省配额）
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ──────────────────────────────────────────────────────────────────
+  # 守卫与前端：跑在 Ubuntu，快（~3 分钟），PR 上优先反馈
+  # ──────────────────────────────────────────────────────────────────
+  guard:
+    name: 范围红线守卫 + 前端检查
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 范围红线守卫（AC-60 / 已删除编号 / P2 / UUIDv7 / 只追加 / NFR-37）
+        run: python scripts/ci-guard.py --verbose
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - name: TypeScript 类型检查
+        run: npx tsc --noEmit
+
+      - name: 前端构建
+        run: npx vite build
+
+  # ──────────────────────────────────────────────────────────────────
+  # Windows 全量：编译 + 测试 + M0 验收
+  #
+  # 方寸阁是 Windows 桌面客户端（Tauri v2 + MSVC），核心产物是 exe。
+  # Linux 上编译通过 ≠ Windows 通过，故 Windows 编译与测试不可省。
+  # ──────────────────────────────────────────────────────────────────
+  windows:
+    name: Windows 编译 + 测试 + M0 验收
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装 Rust（版本锁定见 src-tauri/rust-toolchain.toml）
+        # rust-toolchain.toml 已锁 1.101.0 + x86_64-pc-windows-msvc，
+        # dtolnay/rust-toolchain 会自动读取，无需在此写版本号
+        uses: dtolnay/rust-toolchain@master
+
+      - name: 缓存 cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            src-tauri/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      # 🔴 src-tauri/.cargo/config.toml 写死 target-dir = "D:/cargo-target/fangcunge"
+      #    （Q-E3：为本地 C 盘腾空间）。runner 上 D 盘不存在该路径会让产物脱离缓存，
+      #    且 actions/cache 的 path 无法命中。此处用环境变量覆盖回默认 target/。
+      - name: 缓存 vendor 二进制（pdfium / onnxruntime / OCR 模型）
+        uses: actions/cache@v4
+        with:
+          path: src-tauri/vendor
+          key: vendor-${{ hashFiles('src-tauri/vendor/**') }}
+          restore-keys: vendor-
+
+      - name: 编译检查
+        working-directory: src-tauri
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+        run: cargo check --workspace --all-targets
+
+      - name: 单元测试（workspace 全量）
+        working-directory: src-tauri
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+          # OCR / PDF 测试需定位 vendor 目录（否则按 depcheck 降级跳过）
+          FANGCUNGE_VENDOR_DIR: ${{ github.workspace }}/src-tauri/vendor
+        run: cargo test --workspace
+
+      - name: M0 验收（AC-47 / AC-51 / AC-52 / AC-71 / EXT-07 / NFR-37）
+        working-directory: src-tauri
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src-tauri/target
+          FANGCUNGE_VENDOR_DIR: ${{ github.workspace }}/src-tauri/vendor
+        run: cargo run -p fangcunge-m0-acceptance
+
+      - name: 校验 vendor 二进制哈希（防篡改 / 防误替换）
+        working-directory: src-tauri/vendor
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "核对 VENDOR.md 记录的 SHA-256…"
+          # 显式列出二进制与模型，不含许可文本（许可文本变更不应触发哈希校验失败）
+          sha256sum -c <<'EOF'
+          f8cea576810eeec19bb58c26a9119759c50d9e418d6be39057e6b1437ef7f760 *pdfium/pdfium.dll
+          d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9 *ocr/ch_PP-OCRv4_det_mobile.onnx
+          48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b *ocr/ch_PP-OCRv4_rec_mobile.onnx
+          28b2362ad4ab2dc38769aa72feb535e3a9ddb3fd2a7585a05920e6393b1dc7f7 *ocr/ppocr_keys_v1.txt
+          348c3d29d6995eee37e3451825eaddb7ea7400be3afda6ca2286b12bc775f042 *onnxruntime/onnxruntime.dll
+          EOF
+          echo "✅ vendor 二进制哈希一致"
+
+      - name: 校验许可文本齐备（公开仓库分发第三方二进制必需）
+        working-directory: src-tauri/vendor
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in \
+            pdfium/LICENSE \
+            pdfium/LICENSE-PDFium-Upstream.txt \
+            onnxruntime/LICENSE \
+            onnxruntime/ThirdPartyNotices.txt \
+            ocr/LICENSE-PaddleOCR.txt \
+            ocr/LICENSE-RapidOCR.txt
+          do
+            if [ -s "$f" ]; then
+              echo "  OK   $f"
+            else
+              echo "  缺失 $f"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::许可文本缺失。公开仓库分发第三方二进制须随包附带许可文本。"
+            exit 1
+          fi
+          echo "✅ 许可文本齐备"
+
+      - name: 校验 NSIS 安装钩子存在（tauri.conf.json 引用）
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          set -euo pipefail
+          hooks=$(python -c "import json;print(json.load(open('crates/app/tauri.conf.json',encoding='utf-8'))['bundle']['windows']['nsis'].get('installerHooks',''))")
+          if [ -z "$hooks" ]; then
+            echo "未配置 installerHooks，跳过"
+            exit 0
+          fi
+          path="crates/app/$hooks"
+          if [ ! -s "$path" ]; then
+            echo "::error::installerHooks 指向的文件不存在：$path"
+            exit 1
+          fi
+          echo "✅ 安装钩子存在：$path"
+
+      - name: 上传测试产物（失败时排查用）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-debug-artifacts
+          path: |
+            src-tauri/target/debug/*.exe
+            src-tauri/target/debug/*.pdb
+          retention-days: 7
+          if-no-files-found: ignore

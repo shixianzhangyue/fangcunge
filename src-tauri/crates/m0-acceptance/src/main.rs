@@ -553,23 +553,52 @@ fn ac52_4_user_level_install() -> Case {
     let default_install = fangcunge_pathguard::defaults::INSTALL_DIR;
     let in_localappdata = default_install.contains("%LOCALAPPDATA%");
 
-    let tauri_conf = std::fs::read_to_string(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tauri.conf.json"),
-    )
-    .unwrap_or_default();
+    // tauri.conf.json 位于 crates/app/（M1 收口时从 workspace 根迁入），
+    // CARGO_MANIFEST_DIR 为 crates/m0-acceptance，故相对路径为 ../app/。
+    //
+    // 🔴 不用 unwrap_or_default()：原实现读 `../../tauri.conf.json`（不存在）时
+    // 静默返回空串，断言恒为 false 却只报「currentUser=false」，掩盖了路径错误。
+    // 配置缺失属结构缺陷，必须直接失败。
+    let tauri_conf_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../app/tauri.conf.json")
+        .canonicalize()
+        .unwrap_or_else(|e| panic!("tauri.conf.json 路径解析失败：{e}"));
+    let tauri_conf = std::fs::read_to_string(&tauri_conf_path).unwrap_or_else(|e| {
+        panic!(
+            "读取 tauri.conf.json 失败（{}）：{e}",
+            tauri_conf_path.display()
+        )
+    });
+
     let current_user = tauri_conf.contains("\"installMode\": \"currentUser\"");
     let download_bootstrapper = tauri_conf.contains("downloadBootstrapper");
+    // installerHooks 引用的文件必须存在，否则 `tauri build` 打包阶段报错
+    let hooks_ok = tauri_conf
+        .split("\"installerHooks\"")
+        .nth(1)
+        .and_then(|s| s.split('"').nth(1))
+        .map(|rel| {
+            tauri_conf_path
+                .parent()
+                .map(|dir| dir.join(rel))
+                .map(|p| p.is_file())
+                .unwrap_or(false)
+        })
+        .unwrap_or(true); // 未配置 installerHooks 视为通过
 
-    let ok = in_localappdata && current_user && download_bootstrapper;
+    let ok = in_localappdata && current_user && download_bootstrapper && hooks_ok;
 
     Case::new("AC-52④", "默认安装路径为 %LOCALAPPDATA%，全程无需管理员权限")
         .step("读取架构基线定义的默认安装目录常量")
         .step("读取 tauri.conf.json 的 NSIS installMode")
         .step("读取 webviewInstallMode 配置")
-        .expect("默认安装到 %LOCALAPPDATA%；installMode=currentUser（免管理员）；WebView2 为 downloadBootstrapper（安装期检测+下载，不内置）")
+        .step("校验 installerHooks 引用的文件存在")
+        .expect("默认安装到 %LOCALAPPDATA%；installMode=currentUser（免管理员）；WebView2 为 downloadBootstrapper（安装期检测+下载，不内置）；installerHooks 文件存在或未配置")
         .actual(format!(
             "默认落点含 LOCALAPPDATA={in_localappdata}（{default_install}），\
-             currentUser={current_user}，downloadBootstrapper={download_bootstrapper}"
+             currentUser={current_user}，downloadBootstrapper={download_bootstrapper}，\
+             installerHooks 文件存在={hooks_ok}（配置：{}）",
+            tauri_conf_path.display()
         ))
         .pass_or(ok)
 }
@@ -772,9 +801,11 @@ fn msgcatalog_validation() -> Case {
     let catalog = Catalog::load_default();
     let loaded = catalog.is_ok();
 
-    let (total, validation, nine, eight, no_eval) = match &catalog {
+    let (total, meta_total, version, validation, nine, eight, no_eval) = match &catalog {
         Ok(c) => (
             c.len(),
+            c.meta.total,
+            c.meta.version.clone(),
             c.validate().is_ok(),
             fangcunge_msgcatalog::REQUIRED_IMPORT_FAILURES
                 .iter()
@@ -791,20 +822,27 @@ fn msgcatalog_validation() -> Case {
                 .values()
                 .all(|m| !m.text.contains("简历评估") && !m.text.contains("面试评价")),
         ),
-        Err(_) => (0, false, false, false, false),
+        Err(_) => (0, 0, String::new(), false, false, false, false),
     };
 
-    let ok = loaded && total == 203 && validation && nine && eight && no_eval;
+    // 🔴 不硬编码条数：原实现断言 `total == 203`，M1 补入 143 条 UI 文案键
+    // （203→346）后验收脚本误报失败。改为与 `meta.total` 比对——`validate()`
+    // 已保证 meta.total 与实际条数一致，条数随文案表演进时无需同步改验收脚本。
+    let total_ok = total == meta_total && total > 0;
+
+    let ok = loaded && total_ok && validation && nine && eight && no_eval;
 
     Case::new("NFR-37", "文案表完整性与校验")
         .step("加载内嵌的冻结文案表 messages.toml")
         .step("执行 Catalog::validate（两段结构、变量白名单、禁用词、覆盖度）")
+        .step("校验条数与 meta.total 一致（不硬编码）")
         .step("校验九类导入失败文案齐全")
         .step("校验八类结果状态文案齐全")
         .step("校验无评价相关文案")
-        .expect("203 条文案加载成功并通过全部校验；九类导入失败与八类结果状态齐全；无评价能力文案")
+        .expect("文案加载成功且条数与 meta.total 一致；通过全部校验；九类导入失败与八类结果状态齐全；无评价能力文案")
         .actual(format!(
-            "加载={loaded}，条数={total}，校验通过={validation}，九类齐全={nine}，\
+            "加载={loaded}，条数={total}（meta.total={meta_total}，版本={version}），\
+             校验通过={validation}，九类齐全={nine}，\
              八类齐全={eight}，无评价文案={no_eval}"
         ))
         .pass_or(ok)
